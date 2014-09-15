@@ -94,13 +94,10 @@ Summary:          Cluster File System
 Name:             glusterfs
 Version:          3.4.0
 Release:          0.6%{?prereltag:.%{prereltag}}%{?dist}
-Vendor:           Fedora Project
 %else
 Name:             glusterfs
 Version:          %{version}
 Release:          %{release}
-Vendor:           Red Hat, Inc.
-Packager:         gluster-users@gluster.org
 ExclusiveArch:    x86_64 aarch64
 %endif
 License:          GPLv2 or LGPLv3+
@@ -1384,6 +1381,9 @@ fi
 %endif
 
 %changelog
+* Fri Jun 27 2014 Johnny Hughes <johnny@centos.org> - 3.4.0.59rhs-1.el7.centos
+- Change vendor and packager for branding
+
 * Tue Feb 04 2014 Ravishankar N <ranaraya@redhat.com> - 3.4.0.59rhs-1
 - fixes bugs in cli, dht, glusterd, afr
   1059237, 1054782, 1059662, 1056204,1057291
