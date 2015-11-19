@@ -182,7 +182,7 @@ Summary:          Distributed File System
 Name:             glusterfs
 Version:          3.5.0
 Release:          1.atomic.1%{?prereltag:.%{prereltag}}%{?dist}
-Vendor:           Fedora Project
+#Vendor removed
 %else
 Name:             glusterfs
 Version:          3.7.1
@@ -2624,6 +2624,9 @@ end
 %endif
 
 %changelog
+* Thu Nov 19 2015 CentOS Sources <bugs@centos.org> - 3.7.1-17.atomic.1.el7.centos
+- remove vendor and/or packager lines
+
 * Mon Sep 21 2015 Milind Changire <mchangir@redhat.com> - 3.7.1-16
 - fixes bugs 1263653 bz#1263653
 
