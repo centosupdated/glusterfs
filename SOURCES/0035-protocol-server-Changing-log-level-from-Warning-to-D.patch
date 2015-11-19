@@ -1,0 +1,37 @@
+From 6e10c4107dd368617ae5dbda300ce248c01cb160 Mon Sep 17 00:00:00 2001
+From: Ashish Pandey <aspandey@redhat.com>
+Date: Fri, 29 May 2015 14:16:56 +0530
+Subject: [PATCH 35/57] protocol/server : Changing log level from Warning to Debug
+
+      Backport of http://review.gluster.com/10829
+
+Change-Id: Ie9bf338802e3f1c59c92d2749a1f8bc745dc5455
+BUG: 1224136
+
+Signed-off-by: Ashish Pandey <aspandey@redhat.com>
+Tested-by: Gluster Build System <jenkins@build.gluster.com>
+Tested-by: NetBSD Build System <jenkins@build.gluster.org>
+Reviewed-by: Pranith Kumar Karampuri <pkarampu@redhat.com>
+Change-Id: Id9bcec9bf8334880cc93974dd3c333e5a13fec5e
+Reviewed-on: https://code.engineering.redhat.com/gerrit/50425
+Tested-by: Pranith Kumar Karampuri <pkarampu@redhat.com>
+---
+ xlators/protocol/server/src/server-resolve.c |    2 +-
+ 1 files changed, 1 insertions(+), 1 deletions(-)
+
+diff --git a/xlators/protocol/server/src/server-resolve.c b/xlators/protocol/server/src/server-resolve.c
+index 3c3dcfe..461884d 100644
+--- a/xlators/protocol/server/src/server-resolve.c
++++ b/xlators/protocol/server/src/server-resolve.c
+@@ -420,7 +420,7 @@ out:
+                 inode_unref (inode);
+ 
+         if (ret != 0)
+-                gf_log ("server", GF_LOG_WARNING, "inode for the gfid (%s) is "
++                gf_log ("server", GF_LOG_DEBUG, "inode for the gfid (%s) is "
+                         "not found. anonymous fd creation failed",
+                         uuid_utoa (resolve->gfid));
+         return ret;
+-- 
+1.7.1
+

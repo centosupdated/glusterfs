@@ -1,0 +1,50 @@
+From e1a3bc4b131ea76790ef95be9d6e2ef3092ee0b1 Mon Sep 17 00:00:00 2001
+From: Sachin Pandit <spandit@redhat.com>
+Date: Thu, 4 Jun 2015 11:01:38 +0530
+Subject: [PATCH 49/57] features/marker : Pass along xdata to lower translator
+
+The problem was in marker xlator, where during
+rename a NULL value is passed during STACK_WIND.
+Marker needs to pass the xdata un-modified to next
+translator if marker does not rely on that.
+
+Change-Id: I9e47e504fd241263987645abfed7ca13c0d54a80
+BUG: 1228173
+Signed-off-by: Sachin Pandit <spandit@redhat.com>
+Reviewed-on: http://review.gluster.org/11089
+Tested-by: Gluster Build System <jenkins@build.gluster.com>
+Reviewed-by: Raghavendra G <rgowdapp@redhat.com>
+Tested-by: Raghavendra G <rgowdapp@redhat.com>
+Signed-off-by: Sachin Pandit <spandit@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/50532
+Reviewed-by: Raghavendra Gowdappa <rgowdapp@redhat.com>
+Tested-by: Raghavendra Gowdappa <rgowdapp@redhat.com>
+---
+ xlators/features/marker/src/marker.c |    4 +++-
+ 1 files changed, 3 insertions(+), 1 deletions(-)
+
+diff --git a/xlators/features/marker/src/marker.c b/xlators/features/marker/src/marker.c
+index 9e064ef..414177a 100644
+--- a/xlators/features/marker/src/marker.c
++++ b/xlators/features/marker/src/marker.c
+@@ -1339,7 +1339,7 @@ marker_do_rename (call_frame_t *frame, void *cookie, xlator_t *this,
+ 
+         STACK_WIND (frame, marker_rename_cbk, FIRST_CHILD(this),
+                     FIRST_CHILD(this)->fops->rename, &oplocal->loc,
+-                    &local->loc, NULL);
++                    &local->loc, local->xdata);
+ 
+         return 0;
+ 
+@@ -1596,6 +1596,8 @@ marker_rename (call_frame_t *frame, xlator_t *this, loc_t *oldloc,
+         lock.l_type   = F_WRLCK;
+         lock.l_whence = SEEK_SET;
+ 
++        local->xdata = dict_ref (xdata);
++
+         STACK_WIND (frame,
+                     marker_rename_inodelk_cbk,
+                     FIRST_CHILD(this),
+-- 
+1.7.1
+

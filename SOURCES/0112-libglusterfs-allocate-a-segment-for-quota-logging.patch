@@ -1,0 +1,37 @@
+From d4eb5efb838b65d6da3bde1299d27c5bd75cf6d2 Mon Sep 17 00:00:00 2001
+From: Humble Devassy Chirammal <hchiramm@redhat.com>
+Date: Tue, 28 Apr 2015 17:08:32 +0530
+Subject: [PATCH 112/129] libglusterfs: allocate a segment for quota logging
+
+Change-Id: Ia71488a20147ec3e99548aea15b4a57bb325fd06
+BUG: 1231792
+Signed-off-by: Humble Devassy Chirammal <hchiramm@redhat.com>
+Reviewed-on: http://review.gluster.org/10420
+Tested-by: Gluster Build System <jenkins@build.gluster.com>
+Reviewed-by: Vijay Bellur <vbellur@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/51006
+Reviewed-by: Raghavendra Gowdappa <rgowdapp@redhat.com>
+Tested-by: Raghavendra Gowdappa <rgowdapp@redhat.com>
+---
+ libglusterfs/src/glfs-message-id.h |    5 +++++
+ 1 files changed, 5 insertions(+), 0 deletions(-)
+
+diff --git a/libglusterfs/src/glfs-message-id.h b/libglusterfs/src/glfs-message-id.h
+index d67115c..69ed188 100644
+--- a/libglusterfs/src/glfs-message-id.h
++++ b/libglusterfs/src/glfs-message-id.h
+@@ -109,6 +109,11 @@
+ #define GLFS_MSGID_COMP_RPC_TRANS_SOCKET_END    (GLFS_MSGID_COMP_RPC_TRANS_SOCKET + \
+                                                 GLFS_MSGID_SEGMENT)
+ 
++#define GLFS_MSGID_COMP_QUOTA           GLFS_MSGID_COMP_RPC_TRANS_SOCKET_END
++#define GLFS_MSGID_COMP_QUOTA_END       (GLFS_MSGID_COMP_QUOTA +\
++                                        GLFS_MSGID_SEGMENT)
++
++
+ /* --- new segments for messages goes above this line --- */
+ 
+ #endif /* !_GLFS_MESSAGE_ID_H_ */
+-- 
+1.7.1
+
