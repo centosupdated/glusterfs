@@ -1,0 +1,30 @@
+From 69230a453246672916a292c90a457110cb9234ff Mon Sep 17 00:00:00 2001
+From: Krishnan Parthasarathi <kparthas@redhat.com>
+Date: Mon, 24 Aug 2015 11:50:50 +0530
+Subject: [PATCH 313/320] glusterd: (Re)enable ping-timer between glusterds
+
+BUG: 1241336
+Change-Id: I78d790d3e1e73efcc2196797c6ef82fbc7ea1d3c
+Signed-off-by: Krishnan Parthasarathi <kparthas@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/56627
+Reviewed-by: Atin Mukherjee <amukherj@redhat.com>
+Tested-by: Atin Mukherjee <amukherj@redhat.com>
+---
+ extras/glusterd.vol.in |    2 +-
+ 1 files changed, 1 insertions(+), 1 deletions(-)
+
+diff --git a/extras/glusterd.vol.in b/extras/glusterd.vol.in
+index 6de5e3b..690dbe7 100644
+--- a/extras/glusterd.vol.in
++++ b/extras/glusterd.vol.in
+@@ -5,6 +5,6 @@ volume management
+     option transport.socket.keepalive-time 10
+     option transport.socket.keepalive-interval 2
+     option transport.socket.read-fail-log off
+-    option ping-timeout 0
++    option ping-timeout 30
+ #   option base-port 49152
+ end-volume
+-- 
+1.7.1
+

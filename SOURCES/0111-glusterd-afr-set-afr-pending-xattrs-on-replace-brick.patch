@@ -1,0 +1,667 @@
+From 9bcb02bdc78fdc960004cfef77062bd74b891acf Mon Sep 17 00:00:00 2001
+From: Anuradha <atalur@redhat.com>
+Date: Fri, 5 Jun 2015 16:46:39 +0530
+Subject: [PATCH 111/129] glusterd/ afr : set afr pending xattrs on replace brick
+
+This patch is part one change to prevent data loss
+in a replicate volume on doing a replace-brick commit
+force operation.
+
+Problem: After doing replace-brick commit force, there is a
+chance that self heal happens from the replaced (sink) brick
+rather than the source brick leading to data loss.
+
+Solution: During the commit phase of replace brick, after old
+brick is brought down, create a temporary mount and perform
+setfattr operation (on virtual xattr) indicating AFR to mark
+the replaced brick as sink.
+
+As a part of this change replace-brick command is being changed
+to use mgmt_v3 framework rather than op-state-machine framework.
+
+Many thanks to Krishnan Parthasarathi for helping me out on this.
+
+Upstream links:
+master : http://review.gluster.org/10076/
+3.7    : http://review.gluster.org/11253/
+
+Change-Id: If0d51b5b3cef5b34d5672d46ea12eaa9d35fd894
+BUG: 1140649
+Signed-off-by: Anuradha Talur <atalur@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/51017
+Reviewed-by: Ravishankar Narayanankutty <ravishankar@redhat.com>
+Tested-by: Ravishankar Narayanankutty <ravishankar@redhat.com>
+---
+ libglusterfs/src/glusterfs.h                       |    2 +
+ xlators/mgmt/glusterd/src/glusterd-mgmt.c          |   52 ++++
+ xlators/mgmt/glusterd/src/glusterd-mgmt.h          |   29 ++
+ xlators/mgmt/glusterd/src/glusterd-op-sm.c         |    2 +-
+ xlators/mgmt/glusterd/src/glusterd-op-sm.h         |    6 +-
+ xlators/mgmt/glusterd/src/glusterd-replace-brick.c |  298 ++++++++++++--------
+ xlators/mgmt/glusterd/src/glusterd.h               |    1 -
+ 7 files changed, 272 insertions(+), 118 deletions(-)
+
+diff --git a/libglusterfs/src/glusterfs.h b/libglusterfs/src/glusterfs.h
+index 6f20185..c00bf55 100644
+--- a/libglusterfs/src/glusterfs.h
++++ b/libglusterfs/src/glusterfs.h
+@@ -169,6 +169,8 @@
+ #define GF_AFR_SBRAIN_CHOICE "replica.split-brain-choice"
+ #define GF_AFR_SPB_CHOICE_TIMEOUT "replica.split-brain-choice-timeout"
+ #define GF_AFR_SBRAIN_RESOLVE "replica.split-brain-heal-finalize"
++#define GF_AFR_REPLACE_BRICK "trusted.replace-brick"
++#define GF_AFR_DIRTY "trusted.afr.dirty"
+ 
+ #define GF_GFIDLESS_LOOKUP "gfidless-lookup"
+ /* replace-brick and pump related internal xattrs */
+diff --git a/xlators/mgmt/glusterd/src/glusterd-mgmt.c b/xlators/mgmt/glusterd/src/glusterd-mgmt.c
+index 41e6391..607d2c5 100644
+--- a/xlators/mgmt/glusterd/src/glusterd-mgmt.c
++++ b/xlators/mgmt/glusterd/src/glusterd-mgmt.c
+@@ -169,6 +169,16 @@ gd_mgmt_v3_pre_validate_fn (glusterd_op_t op, dict_t *dict,
+ 
+                 break;
+ 
++        case GD_OP_REPLACE_BRICK:
++                ret = glusterd_op_stage_replace_brick (dict, op_errstr,
++                                                       rsp_dict);
++                if (ret) {
++                        gf_log (this->name, GF_LOG_WARNING,
++                                "Replace-brick prevalidation failed.");
++                        goto out;
++                }
++                break;
++
+         default:
+                 break;
+         }
+@@ -242,6 +252,17 @@ gd_mgmt_v3_commit_fn (glusterd_op_t op, dict_t *dict,
+                        }
+                        break;
+                }
++                case GD_OP_REPLACE_BRICK:
++                {
++                        ret = glusterd_op_replace_brick (dict, rsp_dict);
++                        if (ret) {
++                                gf_msg (this->name, GF_LOG_ERROR, 0,
++                                        GD_MSG_COMMIT_OP_FAIL,
++                                        "Replace-brick commit failed.");
++                                goto out;
++                        }
++                        break;
++                }
+                default:
+                        break;
+         }
+@@ -527,6 +548,16 @@ glusterd_pre_validate_aggr_rsp_dict (glusterd_op_t op,
+                         goto out;
+                 }
+                 break;
++        case GD_OP_REPLACE_BRICK:
++                ret = glusterd_rb_use_rsp_dict (aggr, rsp);
++                if (ret) {
++                        gf_msg (this->name, GF_LOG_ERROR, 0,
++                                GD_MSG_PRE_VALIDATION_FAIL,
++                                "Failed to aggregate prevalidate "
++                                "response dictionaries.");
++                        goto out;
++                }
++                break;
+         default:
+                 ret = -1;
+                 gf_msg (this->name, GF_LOG_ERROR, EINVAL,
+@@ -809,6 +840,7 @@ glusterd_mgmt_v3_build_payload (dict_t **req, char **op_errstr, dict_t *dict,
+         int32_t                 ret      = -1;
+         dict_t                 *req_dict = NULL;
+         xlator_t               *this     = NULL;
++        char                   *volname  = NULL;
+ 
+         this = THIS;
+         GF_ASSERT (this);
+@@ -824,6 +856,26 @@ glusterd_mgmt_v3_build_payload (dict_t **req, char **op_errstr, dict_t *dict,
+                 case GD_OP_SNAP:
+                         dict_copy (dict, req_dict);
+                         break;
++                case GD_OP_REPLACE_BRICK:
++                {
++                        ret = dict_get_str (dict, "volname", &volname);
++                        if (ret) {
++                                gf_log (this->name, GF_LOG_CRITICAL,
++                                        "volname is not present in "
++                                        "operation ctx");
++                                goto out;
++                        }
++
++                        if (strcasecmp (volname, "all")) {
++                                ret = glusterd_dict_set_volid (dict,
++                                                               volname,
++                                                             op_errstr);
++                                if (ret)
++                                        goto out;
++                        }
++                        dict_copy (dict, req_dict);
++                }
++                        break;
+                 default:
+                         break;
+         }
+diff --git a/xlators/mgmt/glusterd/src/glusterd-mgmt.h b/xlators/mgmt/glusterd/src/glusterd-mgmt.h
+index a9812a4..b49137f 100644
+--- a/xlators/mgmt/glusterd/src/glusterd-mgmt.h
++++ b/xlators/mgmt/glusterd/src/glusterd-mgmt.h
+@@ -50,4 +50,33 @@ glusterd_snap_pre_validate_use_rsp_dict (dict_t *dst, dict_t *src);
+ 
+ int32_t
+ glusterd_set_barrier_value (dict_t *dict, char *option);
++int
++
++glusterd_mgmt_v3_initiate_lockdown (glusterd_op_t op, dict_t *dict,
++                                    char **op_errstr, uint32_t *op_errno,
++                                    gf_boolean_t  *is_acquired,
++                                    uint32_t txn_generation);
++
++int
++glusterd_mgmt_v3_build_payload (dict_t **req, char **op_errstr, dict_t *dict,
++                                glusterd_op_t op);
++
++int
++glusterd_mgmt_v3_pre_validate (glusterd_op_t op, dict_t *req_dict,
++                               char **op_errstr, uint32_t *op_errno,
++                               uint32_t txn_generation);
++
++int
++glusterd_mgmt_v3_commit (glusterd_op_t op, dict_t *op_ctx, dict_t *req_dict,
++                         char **op_errstr, uint32_t *op_errno,
++                         uint32_t txn_generation);
++
++int
++glusterd_mgmt_v3_release_peer_locks (glusterd_op_t op, dict_t *dict,
++                                     int32_t op_ret, char **op_errstr,
++                                     gf_boolean_t  is_acquired,
++                                     uint32_t txn_generation);
++
++int32_t
++glusterd_multiple_mgmt_v3_unlock (dict_t *dict, uuid_t uuid);
+ #endif /* _GLUSTERD_MGMT_H_ */
+diff --git a/xlators/mgmt/glusterd/src/glusterd-op-sm.c b/xlators/mgmt/glusterd/src/glusterd-op-sm.c
+index 8fca680..8e5c4bb 100644
+--- a/xlators/mgmt/glusterd/src/glusterd-op-sm.c
++++ b/xlators/mgmt/glusterd/src/glusterd-op-sm.c
+@@ -3665,7 +3665,7 @@ out:
+         return ret;
+ }
+ 
+-static int
++int
+ glusterd_dict_set_volid (dict_t *dict, char *volname, char **op_errstr)
+ {
+         int                     ret = -1;
+diff --git a/xlators/mgmt/glusterd/src/glusterd-op-sm.h b/xlators/mgmt/glusterd/src/glusterd-op-sm.h
+index 368bb04..1b64419 100644
+--- a/xlators/mgmt/glusterd/src/glusterd-op-sm.h
++++ b/xlators/mgmt/glusterd/src/glusterd-op-sm.h
+@@ -234,9 +234,6 @@ glusterd_check_option_exists(char *optstring, char **completion);
+ int
+ set_xlator_option (dict_t *dict, char *key, char *value);
+ 
+-void
+-glusterd_do_replace_brick (void *data);
+-
+ char*
+ glusterd_op_sm_state_name_get (int state);
+ 
+@@ -298,4 +295,7 @@ glusterd_generate_txn_id (dict_t *dict, uuid_t **txn_id);
+ 
+ void
+ glusterd_set_opinfo (char *errstr, int32_t op_errno, int32_t op_ret);
++
++int
++glusterd_dict_set_volid (dict_t *dict, char *volname, char **op_errstr);
+ #endif
+diff --git a/xlators/mgmt/glusterd/src/glusterd-replace-brick.c b/xlators/mgmt/glusterd/src/glusterd-replace-brick.c
+index db9b36c..b063284 100644
+--- a/xlators/mgmt/glusterd/src/glusterd-replace-brick.c
++++ b/xlators/mgmt/glusterd/src/glusterd-replace-brick.c
+@@ -26,6 +26,7 @@
+ #include "glusterd-nfs-svc.h"
+ #include "glusterd-volgen.h"
+ #include "glusterd-messages.h"
++#include "glusterd-mgmt.h"
+ #include "run.h"
+ #include "syscall.h"
+ 
+@@ -39,6 +40,79 @@
+ extern uuid_t global_txn_id;
+ 
+ int
++glusterd_mgmt_v3_initiate_replace_brick_cmd_phases (rpcsvc_request_t *req,
++                                                    glusterd_op_t op,
++                                                    dict_t *dict);
++int
++glusterd_handle_replicate_replace_brick (glusterd_volinfo_t *volinfo,
++                                         glusterd_brickinfo_t *brickinfo)
++{
++        int32_t                    ret               = -1;
++        char                       tmpmount[]        = "/tmp/mntXXXXXX";
++        char                       logfile[PATH_MAX] = {0,};
++        int                        dirty[3]          = {0,};
++        runner_t                   runner            = {0};
++        glusterd_conf_t           *priv              = NULL;
++        char                      *pid               = NULL;
++
++        priv = THIS->private;
++
++        dirty[2] = hton32(1);
++
++        ret = sys_lsetxattr (brickinfo->path, GF_AFR_DIRTY, dirty,
++                             sizeof (dirty), 0);
++        if (ret == -1) {
++                gf_log (THIS->name, GF_LOG_ERROR, "Failed to set extended"
++                        " attribute %s : %s.", GF_AFR_DIRTY, strerror (errno));
++                goto out;
++        }
++
++        if (mkdtemp (tmpmount) == NULL) {
++                gf_log (THIS->name, GF_LOG_ERROR,
++                        "failed to create a temporary mount directory.");
++                ret = -1;
++                goto out;
++        }
++        snprintf (logfile, sizeof (logfile),
++                  DEFAULT_LOG_FILE_DIRECTORY"/%s-replace-brick-mount.log",
++                  volinfo->volname);
++
++        ret = gf_asprintf (&pid, "%d", GF_CLIENT_PID_AFR_SELF_HEALD);
++        if (ret < 0)
++                goto out;
++
++        runinit (&runner);
++        runner_add_args (&runner, SBIN_DIR"/glusterfs",
++                         "-s", "localhost",
++                         "--volfile-id", volinfo->volname,
++                         "--client-pid", pid,
++                         "-l", logfile, tmpmount, NULL);
++        synclock_unlock (&priv->big_lock);
++        ret = runner_run (&runner);
++
++        if (ret) {
++                runner_log (&runner, THIS->name, GF_LOG_ERROR, "mount command"
++                            "failed.");
++                goto lock;
++        }
++        ret = sys_lsetxattr (tmpmount, GF_AFR_REPLACE_BRICK,
++                             brickinfo->brick_id, sizeof (brickinfo->brick_id),
++                             0);
++        if (ret == -1)
++                gf_log (THIS->name, GF_LOG_ERROR, "Failed to set extended"
++                        " attribute %s : %s", GF_AFR_REPLACE_BRICK,
++                        strerror (errno));
++        gf_umount_lazy (THIS->name, tmpmount, 1);
++lock:
++        synclock_lock (&priv->big_lock);
++out:
++        if (pid)
++                GF_FREE (pid);
++        gf_log ("", GF_LOG_DEBUG, "Returning with ret");
++        return ret;
++}
++
++int
+ __glusterd_handle_replace_brick (rpcsvc_request_t *req)
+ {
+         int32_t                         ret = -1;
+@@ -126,22 +200,12 @@ __glusterd_handle_replace_brick (rpcsvc_request_t *req)
+         gf_log (this->name, GF_LOG_INFO, "Received replace brick commit-force "
+                 "request operation");
+ 
+-        ret = glusterd_op_begin (req, GD_OP_REPLACE_BRICK, dict,
+-                                 msg, sizeof (msg));
++        ret = glusterd_mgmt_v3_initiate_replace_brick_cmd_phases (req,
++                                            GD_OP_REPLACE_BRICK, dict);
+ 
+ out:
+         free (cli_req.dict.dict_val);//malloced by xdr
+ 
+-        glusterd_friend_sm ();
+-        glusterd_op_sm ();
+-
+-        if (ret) {
+-                if (msg[0] == '\0')
+-                        snprintf (msg, sizeof (msg), "Operation failed");
+-                ret = glusterd_op_send_cli_response (cli_op, ret, 0, req,
+-                                                     dict, msg);
+-        }
+-
+         return ret;
+ }
+ 
+@@ -188,7 +252,6 @@ glusterd_op_stage_replace_brick (dict_t *dict, char **op_errstr,
+         glusterd_peerinfo_t                     *peerinfo           = NULL;
+         glusterd_brickinfo_t                    *dst_brickinfo      = NULL;
+         gf_boolean_t                             enabled            = _gf_false;
+-        dict_t                                  *ctx                = NULL;
+         glusterd_conf_t                         *priv               = NULL;
+         char                                    *savetok            = NULL;
+         char                                     pidfile[PATH_MAX]  = {0};
+@@ -292,8 +355,6 @@ glusterd_op_stage_replace_brick (dict_t *dict, char **op_errstr,
+                 goto out;
+         }
+ 
+-        ctx = glusterd_op_get_ctx();
+-
+         if (!strcmp(replace_op, "GF_REPLACE_OP_COMMIT_FORCE")) {
+                 is_force = _gf_true;
+         } else {
+@@ -310,7 +371,7 @@ glusterd_op_stage_replace_brick (dict_t *dict, char **op_errstr,
+                 goto out;
+         }
+ 
+-        if (ctx) {
++        if (dict) {
+                 if (!glusterd_is_fuse_available ()) {
+                         gf_msg (this->name, GF_LOG_ERROR, 0,
+                                 GD_MSG_RB_CMD_FAIL, "Unable to open /dev/"
+@@ -493,7 +554,6 @@ rb_update_srcbrick_port (glusterd_volinfo_t *volinfo,
+                          dict_t *rsp_dict, dict_t *req_dict, char *replace_op)
+ {
+         xlator_t *this                  = NULL;
+-        dict_t   *ctx                   = NULL;
+         int       ret                   = 0;
+         int       dict_ret              = 0;
+         int       src_port              = 0;
+@@ -536,9 +596,8 @@ rb_update_srcbrick_port (glusterd_volinfo_t *volinfo,
+                         }
+                 }
+ 
+-                ctx = glusterd_op_get_ctx ();
+-                if (ctx) {
+-                        ret = dict_set_int32 (ctx, "src-brick-port",
++                if (req_dict) {
++                        ret = dict_set_int32 (req_dict, "src-brick-port",
+                                               src_brickinfo->port);
+                         if (ret) {
+                                 gf_log (this->name, GF_LOG_DEBUG,
+@@ -558,7 +617,6 @@ static int
+ rb_update_dstbrick_port (glusterd_brickinfo_t *dst_brickinfo, dict_t *rsp_dict,
+                          dict_t *req_dict, char *replace_op)
+ {
+-        dict_t *ctx           = NULL;
+         int     ret           = 0;
+         int     dict_ret      = 0;
+         int     dst_port      = 0;
+@@ -581,9 +639,8 @@ rb_update_dstbrick_port (glusterd_brickinfo_t *dst_brickinfo, dict_t *rsp_dict,
+                         }
+                 }
+ 
+-                ctx = glusterd_op_get_ctx ();
+-                if (ctx) {
+-                        ret = dict_set_int32 (ctx, "dst-brick-port",
++                if (req_dict) {
++                        ret = dict_set_int32 (req_dict, "dst-brick-port",
+                                               dst_brickinfo->port);
+                         if (ret) {
+                                 gf_log ("", GF_LOG_DEBUG,
+@@ -658,6 +715,16 @@ glusterd_op_perform_replace_brick (glusterd_volinfo_t  *volinfo,
+         if (ret)
+                 goto out;
+ 
++        /* if the volume is a replicate volume, do: */
++        if (glusterd_is_volume_replicate (volinfo)) {
++                if (!gf_uuid_compare (new_brickinfo->uuid, MY_UUID)) {
++                        ret = glusterd_handle_replicate_replace_brick
++                                  (volinfo, new_brickinfo);
++                        if (ret < 0)
++                                goto out;
++                }
++        }
++
+         ret = glusterd_create_volfiles_and_notify_services (volinfo);
+         if (ret)
+                 goto out;
+@@ -764,17 +831,6 @@ glusterd_op_replace_brick (dict_t *dict, dict_t *rsp_dict)
+         if (ret)
+                 goto out;
+ 
+-                /* Set task-id, if available, in op_ctx dict for*/
+-        if (is_origin_glusterd (dict)) {
+-                ctx = glusterd_op_get_ctx();
+-                if (!ctx) {
+-                        gf_msg (this->name, GF_LOG_ERROR, 0,
+-                                GD_MSG_OPCTX_GET_FAIL, "Failed to "
+-                                "get op_ctx");
+-                        ret = -1;
+-                        goto out;
+-                }
+-        }
+         ret = rb_update_dstbrick_port (dst_brickinfo, rsp_dict,
+                                        dict, replace_op);
+         if (ret)
+@@ -839,119 +895,135 @@ out:
+         return ret;
+ }
+ 
+-void
+-glusterd_do_replace_brick (void *data)
++int
++glusterd_mgmt_v3_initiate_replace_brick_cmd_phases (rpcsvc_request_t *req,
++                                                    glusterd_op_t op,
++                                                    dict_t *dict)
+ {
+-        glusterd_volinfo_t     *volinfo = NULL;
+-        int32_t                 src_port = 0;
+-        int32_t                 dst_port = 0;
+-        int32_t                 ret      = 0;
+-        dict_t                 *dict    = NULL;
+-        char                   *src_brick = NULL;
+-        char                   *dst_brick = NULL;
+-        char                   *volname   = NULL;
+-        glusterd_brickinfo_t   *src_brickinfo = NULL;
+-        glusterd_brickinfo_t   *dst_brickinfo = NULL;
+-	glusterd_conf_t	       *priv = NULL;
+-        uuid_t                 *txn_id = NULL;
+-        xlator_t               *this = NULL;
++        int32_t                     ret              = -1;
++        int32_t                     op_ret           = -1;
++        uint32_t                    txn_generation   = 0;
++        uint32_t                    op_errno         = 0;
++        char                        *cli_errstr      = NULL;
++        char                        *op_errstr       = NULL;
++        dict_t                      *req_dict        = NULL;
++        dict_t                      *tmp_dict        = NULL;
++        uuid_t                      *originator_uuid = NULL;
++        xlator_t                    *this            = NULL;
++        glusterd_conf_t             *conf            = NULL;
++        gf_boolean_t                success          = _gf_false;
++        gf_boolean_t                is_acquired      = _gf_false;
+ 
+         this = THIS;
+-	GF_ASSERT (this);
+-	priv = this->private;
+-        GF_ASSERT (priv);
+-        GF_ASSERT (data);
+-
+-        txn_id = &priv->global_txn_id;
+-        dict = data;
+-
+-	if (priv->timer) {
+-		gf_timer_call_cancel (THIS->ctx, priv->timer);
+-		priv->timer = NULL;
+-                gf_msg_debug ("", 0,
+-                        "Cancelling timer thread");
+-	}
+-
+-        gf_msg_debug (this->name, 0,
+-                "Replace brick operation detected");
+-
+-        ret = dict_get_bin (dict, "transaction_id", (void **)&txn_id);
+-        gf_msg_debug (this->name, 0, "transaction ID = %s",
+-                uuid_utoa (*txn_id));
++        GF_ASSERT (this);
++        GF_ASSERT (req);
++        GF_ASSERT (dict);
++        conf = this->private;
++        GF_ASSERT (conf);
+ 
+-        ret = dict_get_str (dict, "src-brick", &src_brick);
+-        if (ret) {
+-                gf_msg ("", GF_LOG_ERROR, 0,
+-                        GD_MSG_DICT_GET_FAILED, "Unable to get src brick");
++        txn_generation = conf->generation;
++        originator_uuid = GF_CALLOC (1, sizeof(uuid_t),
++                                     gf_common_mt_uuid_t);
++        if (!originator_uuid) {
++                ret = -1;
+                 goto out;
+         }
+ 
+-        gf_msg_debug (this->name, 0,
+-                "src brick=%s", src_brick);
+-
+-        ret = dict_get_str (dict, "dst-brick", &dst_brick);
++        gf_uuid_copy (*originator_uuid, MY_UUID);
++        ret = dict_set_bin (dict, "originator_uuid",
++                            originator_uuid, sizeof (uuid_t));
+         if (ret) {
+-                gf_msg ("", GF_LOG_ERROR, 0,
+-                        GD_MSG_DICT_GET_FAILED, "Unable to get dst brick");
++                gf_msg (this->name, GF_LOG_ERROR, 0,
++                        GD_MSG_DICT_SET_FAILED,
++                        "Failed to set originator_uuid.");
+                 goto out;
+         }
+ 
+-        gf_msg_debug (this->name, 0,
+-                "dst brick=%s", dst_brick);
+-
+-        ret = glusterd_volinfo_find (volname, &volinfo);
++        ret = dict_set_int32 (dict, "is_synctasked", _gf_true);
+         if (ret) {
+-                gf_msg (this->name, GF_LOG_ERROR, EINVAL,
+-                        GD_MSG_VOLINFO_GET_FAIL, "Unable to find volinfo");
++                gf_msg (this->name, GF_LOG_ERROR, 0,
++                        GD_MSG_DICT_SET_FAILED,
++                        "Failed to set synctasked flag to true.");
+                 goto out;
+         }
+ 
+-        ret = glusterd_volume_brickinfo_get_by_brick (src_brick, volinfo,
+-                                                      &src_brickinfo);
+-        if (ret) {
+-                gf_msg_debug (this->name, 0, "Unable to get src-brickinfo");
++        tmp_dict = dict_new();
++        if (!tmp_dict) {
++                gf_msg (this->name, GF_LOG_ERROR, 0,
++                        GD_MSG_DICT_CREATE_FAIL, "Unable to create dict");
+                 goto out;
+         }
++        dict_copy (dict, tmp_dict);
+ 
+-        ret = glusterd_get_rb_dst_brickinfo (volinfo, &dst_brickinfo);
+-        if (!dst_brickinfo) {
+-                gf_msg_debug (this->name, 0, "Unable to get dst-brickinfo");
++        ret = glusterd_mgmt_v3_initiate_lockdown (op, dict, &op_errstr,
++                                                  &op_errno, &is_acquired,
++                                                  txn_generation);
++        if (ret) {
++                gf_msg (this->name, GF_LOG_ERROR, 0,
++                        GD_MSG_MGMTV3_LOCKDOWN_FAIL,
++                        "mgmt_v3 lockdown failed.");
+                 goto out;
+         }
+ 
+-        ret = glusterd_resolve_brick (dst_brickinfo);
++        ret = glusterd_mgmt_v3_build_payload (&req_dict, &op_errstr, dict, op);
+         if (ret) {
+-                gf_msg_debug (this->name, 0, "Unable to resolve dst-brickinfo");
++                gf_msg (this->name, GF_LOG_ERROR, 0,
++                        GD_MSG_MGMTV3_PAYLOAD_BUILD_FAIL, LOGSTR_BUILD_PAYLOAD,
++                        gd_op_list[op]);
++                if (op_errstr == NULL)
++                        gf_asprintf (&op_errstr, OPERRSTR_BUILD_PAYLOAD);
+                 goto out;
+         }
+ 
+-        ret = dict_get_int32 (dict, "src-brick-port", &src_port);
++        ret = glusterd_mgmt_v3_pre_validate (op, req_dict, &op_errstr,
++                                             &op_errno, txn_generation);
+         if (ret) {
+                 gf_msg (this->name, GF_LOG_ERROR, 0,
+-                        GD_MSG_DICT_GET_FAILED, "Unable to get src-brick port");
++                        GD_MSG_PRE_VALIDATION_FAIL, "Pre Validation Failed");
+                 goto out;
+         }
+ 
+-        ret = dict_get_int32 (dict, "dst-brick-port", &dst_port);
++        ret = glusterd_mgmt_v3_commit (op, dict, req_dict, &op_errstr,
++                                       &op_errno, txn_generation);
+         if (ret) {
+-                gf_msg (this->name, GF_LOG_ERROR, errno,
+-                        GD_MSG_DICT_GET_FAILED, "Unable to get dst-brick port");
++                gf_msg (this->name, GF_LOG_ERROR, 0,
++                        GD_MSG_COMMIT_OP_FAIL, "Commit Op Failed");
++                goto out;
+         }
+ 
+-        dst_brickinfo->port = dst_port;
+-        src_brickinfo->port = src_port;
++        ret = 0;
+ 
+ out:
+-        if (ret)
+-                ret = glusterd_op_sm_inject_event (GD_OP_EVENT_RCVD_RJT,
+-                                                   txn_id, NULL);
+-        else
+-                ret = glusterd_op_sm_inject_event (GD_OP_EVENT_COMMIT_ACC,
+-                                                   txn_id, NULL);
++        op_ret = ret;
+ 
+-        synclock_lock (&priv->big_lock);
+-        {
+-                glusterd_op_sm ();
++        (void) glusterd_mgmt_v3_release_peer_locks (op, dict, op_ret,
++                                                    &op_errstr, is_acquired,
++                                                    txn_generation);
++
++        if (is_acquired) {
++                ret = glusterd_multiple_mgmt_v3_unlock (tmp_dict, MY_UUID);
++                if (ret) {
++                        gf_msg (this->name, GF_LOG_ERROR, 0,
++                                GD_MSG_MGMTV3_UNLOCK_FAIL,
++                                "Failed to release mgmt_v3 locks on "
++                                "localhost.");
++                        op_ret = ret;
++                }
+         }
+-        synclock_unlock (&priv->big_lock);
++        /* SEND CLI RESPONSE */
++        glusterd_op_send_cli_response (op, op_ret, op_errno, req,
++                                       dict, op_errstr);
++
++        if (req_dict)
++                dict_unref (req_dict);
++
++        if (tmp_dict)
++                dict_unref (tmp_dict);
++
++        if (op_errstr) {
++                GF_FREE (op_errstr);
++                op_errstr = NULL;
++        }
++
++        return 0;
+ }
+diff --git a/xlators/mgmt/glusterd/src/glusterd.h b/xlators/mgmt/glusterd/src/glusterd.h
+index 59234bc..cfe7a7b 100644
+--- a/xlators/mgmt/glusterd/src/glusterd.h
++++ b/xlators/mgmt/glusterd/src/glusterd.h
+@@ -1044,7 +1044,6 @@ int glusterd_op_stage_barrier (dict_t *dict, char **op_errstr);
+ int glusterd_op_barrier (dict_t *dict, char **op_errstr);
+ 
+ /* misc */
+-void glusterd_do_replace_brick (void *data);
+ int glusterd_op_perform_remove_brick (glusterd_volinfo_t  *volinfo, char *brick,
+                                       int force, int *need_migrate);
+ int glusterd_op_stop_volume_args_get (dict_t *dict, char** volname, int *flags);
+-- 
+1.7.1
+

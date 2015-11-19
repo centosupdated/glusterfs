@@ -1,0 +1,37 @@
+From 21462d03db0f164f526d9a962ba322300129a8f3 Mon Sep 17 00:00:00 2001
+From: Avra Sengupta <asengupt@redhat.com>
+Date: Fri, 14 Aug 2015 18:28:08 +0530
+Subject: [PATCH 289/304] snapshot/scheduler: Output correction of initialisation
+
+Change-Id: I4a6e00805da7b254b8b08e7bb142960fb6c64923
+BUG: 1224184
+Signed-off-by: Avra Sengupta <asengupt@redhat.com>
+Reviewed-on: http://review.gluster.org/11924
+Tested-by: Gluster Build System <jenkins@build.gluster.com>
+Tested-by: NetBSD Build System <jenkins@build.gluster.org>
+Reviewed-by: mohammed rafi  kc <rkavunga@redhat.com>
+Reviewed-by: Rajesh Joseph <rjoseph@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/56041
+Tested-by: Rajesh Joseph <rjoseph@redhat.com>
+---
+ extras/snap_scheduler/snap_scheduler.py |    4 ++--
+ 1 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/extras/snap_scheduler/snap_scheduler.py b/extras/snap_scheduler/snap_scheduler.py
+index ce808cf..f9cfc9e 100755
+--- a/extras/snap_scheduler/snap_scheduler.py
++++ b/extras/snap_scheduler/snap_scheduler.py
+@@ -451,8 +451,8 @@ def initialise_scheduler():
+ 
+     os.symlink(GCRON_TASKS, GCRON_CROND_TASK)
+ 
+-    log.info("Successfully inited snapshot scheduler for this node")
+-    output("Successfully inited snapshot scheduler for this node")
++    log.info("Successfully initialised snapshot scheduler for this node")
++    output("Successfully initialised snapshot scheduler for this node")
+ 
+     ret = 0
+     return ret
+-- 
+1.7.1
+
