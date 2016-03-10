@@ -188,7 +188,7 @@ Release:          0.1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             glusterfs
 Version:          3.7.1
-Release:          16%{?dist}
+Release:          16.0.1%{?dist}
 ExclusiveArch:    x86_64 aarch64
 %endif
 License:          GPLv2 or LGPLv3+
@@ -2626,6 +2626,10 @@ end
 %endif
 
 %changelog
+* Thu Mar 10 2016 Johnny Hughes <johnny@centos.org>   3.7.1-16.0.1.el7.centos
+- Increment version to change dist tag from .el7_2 to .el7.centos as this
+  is a modified centos package.
+
 * Thu Nov 19 2015 CentOS Sources <bugs@centos.org> - 3.7.1-16.el7.centos
 - remove vendor and/or packager lines
 
