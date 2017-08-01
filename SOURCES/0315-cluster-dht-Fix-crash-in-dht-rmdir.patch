@@ -1,0 +1,88 @@
+From ad43f68a39cc7b2765531049b93e2286ad69a7b0 Mon Sep 17 00:00:00 2001
+From: N Balachandran <nbalacha@redhat.com>
+Date: Tue, 16 May 2017 21:14:11 +0530
+Subject: [PATCH 315/316] cluster/dht: Fix crash in dht rmdir
+
+Using local->call_cnt to check STACK_WINDs can
+cause dht_rmdir_do to be called erroneously if
+dht_rmdir_readdirp_cbk unwinds before we check if
+local->call_cnt is zero in dht_rmdir_opendir_cbk.
+This can cause frame corruptions and crashes.
+
+Thanks to Shyam (srangana@redhat.com) for the
+analysis.
+
+> BUG: 1451083
+> Signed-off-by: N Balachandran <nbalacha@redhat.com>
+> Reviewed-on: https://review.gluster.org/17305
+> Smoke: Gluster Build System <jenkins@build.gluster.org>
+> NetBSD-regression: NetBSD Build System <jenkins@build.gluster.org>
+> CentOS-regression: Gluster Build System <jenkins@build.gluster.org>
+> Reviewed-by: Shyamsundar Ranganathan <srangana@redhat.com>
+
+Change-Id: I64cfc9a7fa5c964dd4a7c599d3cec1cd556cc3bb
+BUG: 1451200
+Signed-off-by: N Balachandran <nbalacha@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/106332
+Reviewed-by: Shyam Ranganathan <srangana@redhat.com>
+---
+ xlators/cluster/dht/src/dht-common.c | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/xlators/cluster/dht/src/dht-common.c b/xlators/cluster/dht/src/dht-common.c
+index 8317cc0..a97294c 100644
+--- a/xlators/cluster/dht/src/dht-common.c
++++ b/xlators/cluster/dht/src/dht-common.c
+@@ -8418,6 +8418,8 @@ dht_rmdir_opendir_cbk (call_frame_t *frame, void *cookie, xlator_t *this,
+         char               gfid[GF_UUID_BUF_SIZE] = {0};
+         dht_local_t  *readdirp_local = NULL;
+         call_frame_t *readdirp_frame = NULL;
++        int           cnt           = 0;
++
+ 
+         local = frame->local;
+         prev  = cookie;
+@@ -8460,7 +8462,7 @@ dht_rmdir_opendir_cbk (call_frame_t *frame, void *cookie, xlator_t *this,
+                         "%s: Failed to set dictionary value:key = %s",
+                         local->loc.path, conf->link_xattr_name);
+ 
+-        local->call_cnt = conf->subvolume_cnt;
++        cnt = local->call_cnt = conf->subvolume_cnt;
+ 
+         /* Create a separate frame per subvol as we might need
+          * to resend readdirp multiple times to get all the
+@@ -8471,7 +8473,9 @@ dht_rmdir_opendir_cbk (call_frame_t *frame, void *cookie, xlator_t *this,
+                 readdirp_frame = copy_frame (frame);
+ 
+                 if (!readdirp_frame) {
+-                        local->call_cnt--;
++                        cnt--;
++                        /* Reduce the local->call_cnt as well */
++                        dht_frame_return (frame);
+                         continue;
+                 }
+ 
+@@ -8480,7 +8484,9 @@ dht_rmdir_opendir_cbk (call_frame_t *frame, void *cookie, xlator_t *this,
+ 
+                 if (!readdirp_local) {
+                         DHT_STACK_DESTROY (readdirp_frame);
+-                        local->call_cnt--;
++                        cnt--;
++                        /* Reduce the local->call_cnt as well */
++                        dht_frame_return (frame);
+                         continue;
+                 }
+                 readdirp_local->main_frame = frame;
+@@ -8500,7 +8506,8 @@ dht_rmdir_opendir_cbk (call_frame_t *frame, void *cookie, xlator_t *this,
+                 dict_unref (dict);
+ 
+         /* Could not wind readdirp to any subvol */
+-        if (!local->call_cnt)
++
++        if (!cnt)
+                 goto err;
+ 
+         return 0;
+-- 
+1.8.3.1
+

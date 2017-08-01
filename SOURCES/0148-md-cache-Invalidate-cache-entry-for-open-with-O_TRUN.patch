@@ -1,0 +1,94 @@
+From 982434364e7982a54d30c73fee44660b67e22b4d Mon Sep 17 00:00:00 2001
+From: Soumya Koduri <skoduri@redhat.com>
+Date: Thu, 6 Oct 2016 13:13:44 +0530
+Subject: [PATCH 148/157] md-cache: Invalidate cache entry for open() with O_TRUNC
+
+When a file is opened with O_TRUNC flag set, its size gets
+set to '0'. This case needs to be handled in md-cache to
+avoid sending incorrect cached stat.
+
+Upstream references:
+mainline: http://review.gluster.org/15618
+release-3.9: http://review.gluster.org/15770
+release-3.8: http://review.gluster.org/15771
+
+Change-Id: I95d1f8a6634734898883ede010c3e7b0b7eb97d9
+BUG: 1380742
+Signed-off-by: Soumya Koduri <skoduri@redhat.com>
+Reviewed-on: http://review.gluster.org/15618
+Reviewed-on: https://code.engineering.redhat.com/gerrit/88936
+Reviewed-by: Atin Mukherjee <amukherj@redhat.com>
+Tested-by: Atin Mukherjee <amukherj@redhat.com>
+---
+ xlators/performance/md-cache/src/md-cache.c |   48 +++++++++++++++++++++++++++
+ 1 files changed, 48 insertions(+), 0 deletions(-)
+
+diff --git a/xlators/performance/md-cache/src/md-cache.c b/xlators/performance/md-cache/src/md-cache.c
+index 763428c..603c81f 100644
+--- a/xlators/performance/md-cache/src/md-cache.c
++++ b/xlators/performance/md-cache/src/md-cache.c
+@@ -1682,6 +1682,53 @@ mdc_create (call_frame_t *frame, xlator_t *this, loc_t *loc, int flags,
+ }
+ 
+ 
++static int
++mdc_open_cbk (call_frame_t *frame, void *cookie, xlator_t *this,
++                int32_t op_ret, int32_t op_errno, fd_t *fd,
++                dict_t *xdata)
++{
++        mdc_local_t *local = NULL;
++
++        local = frame->local;
++
++        if (op_ret || !local)
++                goto out;
++
++        if (local->fd->flags & O_TRUNC) {
++                /* O_TRUNC modifies file size. Hence invalidate the
++                 * cache entry to fetch latest attributes. */
++                mdc_inode_iatt_invalidate (this, local->fd->inode);
++        }
++
++out:
++        MDC_STACK_UNWIND (open, frame, op_ret, op_errno, fd, xdata);
++        return 0;
++}
++
++
++static int
++mdc_open (call_frame_t *frame, xlator_t *this, loc_t *loc, int flags,
++          fd_t *fd, dict_t *xdata)
++{
++        mdc_local_t  *local = NULL;
++
++        if (!fd || !IA_ISREG(fd->inode->ia_type) ||
++            !(fd->flags & O_TRUNC)) {
++                goto out;
++        }
++
++        local = mdc_local_get (frame);
++
++        local->fd = fd_ref (fd);
++
++out:
++        STACK_WIND (frame, mdc_open_cbk,
++                    FIRST_CHILD(this), FIRST_CHILD(this)->fops->open,
++                    loc, flags, fd, xdata);
++        return 0;
++}
++
++
+ int
+ mdc_readv_cbk (call_frame_t *frame, void *cookie, xlator_t *this,
+                int32_t op_ret, int32_t op_errno,
+@@ -2916,6 +2963,7 @@ struct xlator_fops fops = {
+         .rename      = mdc_rename,
+         .link        = mdc_link,
+         .create      = mdc_create,
++        .open        = mdc_open,
+         .readv       = mdc_readv,
+         .writev      = mdc_writev,
+         .setattr     = mdc_setattr,
+-- 
+1.7.1
+

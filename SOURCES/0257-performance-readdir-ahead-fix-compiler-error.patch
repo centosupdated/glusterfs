@@ -1,0 +1,33 @@
+From 095bab9f2c35b142b9a6203a31730df6b30534f1 Mon Sep 17 00:00:00 2001
+From: Milind Changire <mchangir@redhat.com>
+Date: Thu, 22 Dec 2016 22:15:06 +0530
+Subject: [PATCH 257/257] performance/readdir-ahead: fix compiler error
+
+Fix compiler error due to spurious close brace.
+
+Label: DOWNSTREAM ONLY
+
+Change-Id: I22bb1e677197b7bb1b9c98adca24090002c9775f
+BUG: 1393316
+Signed-off-by: Milind Changire <mchangir@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/93622
+Reviewed-by: Atin Mukherjee <amukherj@redhat.com>
+---
+ xlators/mgmt/glusterd/src/glusterd-volume-set.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/xlators/mgmt/glusterd/src/glusterd-volume-set.c b/xlators/mgmt/glusterd/src/glusterd-volume-set.c
+index cc95bf7..b72ab4f 100644
+--- a/xlators/mgmt/glusterd/src/glusterd-volume-set.c
++++ b/xlators/mgmt/glusterd/src/glusterd-volume-set.c
+@@ -3012,7 +3012,6 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+           .op_version = GD_OP_VERSION_3_9_0,
+           .flags      = OPT_FLAG_CLIENT_OPT
+         },
+-        },
+ 	{ .key         = "performance.rda-request-size",
+ 	  .voltype     = "performance/readdir-ahead",
+           .option      = "rda-request-size",
+-- 
+2.9.3
+

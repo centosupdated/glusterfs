@@ -1,7 +1,7 @@
-From d367a8854eb63b10b5ea3962eae0018ee588980b Mon Sep 17 00:00:00 2001
+From 871addd0495680e6b6406c385a0415528330ac80 Mon Sep 17 00:00:00 2001
 From: Kaushal M <kmadappa@redhat.com>
 Date: Thu, 11 Jun 2015 18:21:17 +0530
-Subject: [PATCH 02/26] glusterd: fix op-versions for RHS backwards compatability
+Subject: [PATCH 02/86] glusterd: fix op-versions for RHS backwards compatability
 
 Backport of https://code.engineering.redhat.com/gerrit/#/c/60485/
 
@@ -10,12 +10,11 @@ backwards compatability with RHS-3.0 and before.
 
 Label: DOWNSTREAM ONLY
 
-BUG: 1319619
 Change-Id: Icb282444da179b12fbd6ed9f491514602f1a38c2
 Signed-off-by: Atin Mukherjee <amukherj@redhat.com>
 Reviewed-on: https://code.engineering.redhat.com/gerrit/70348
 ---
- libglusterfs/src/globals.h                         |   43 +++--
+ libglusterfs/src/globals.h                         |   45 +++--
  xlators/mgmt/glusterd/src/glusterd-brick-ops.c     |    8 +-
  xlators/mgmt/glusterd/src/glusterd-handler.c       |   12 +-
  xlators/mgmt/glusterd/src/glusterd-op-sm.c         |   16 +-
@@ -30,14 +29,14 @@ Reviewed-on: https://code.engineering.redhat.com/gerrit/70348
  xlators/mgmt/glusterd/src/glusterd-syncop.c        |    2 +-
  xlators/mgmt/glusterd/src/glusterd-utils.c         |    8 +-
  xlators/mgmt/glusterd/src/glusterd-volume-ops.c    |   12 +-
- xlators/mgmt/glusterd/src/glusterd-volume-set.c    |  186 ++++++++++----------
- 16 files changed, 182 insertions(+), 170 deletions(-)
+ xlators/mgmt/glusterd/src/glusterd-volume-set.c    |  184 ++++++++++----------
+ 16 files changed, 181 insertions(+), 171 deletions(-)
 
 diff --git a/libglusterfs/src/globals.h b/libglusterfs/src/globals.h
-index be6a06b..fa8c0a9 100644
+index c656bbf..5853e46 100644
 --- a/libglusterfs/src/globals.h
 +++ b/libglusterfs/src/globals.h
-@@ -17,23 +17,28 @@
+@@ -18,23 +18,28 @@
  #define GD_MIN_OP_VERSION_KEY "minimum-operating-version"
  #define GD_MAX_OP_VERSION_KEY "maximum-operating-version"
  
@@ -81,7 +80,7 @@ index be6a06b..fa8c0a9 100644
   */
  #define GD_OP_VERSION_MIN  1 /* MIN is the fresh start op-version, mostly
                                  should not change */
-@@ -43,7 +48,13 @@
+@@ -44,7 +49,13 @@
                                                    introduction of newer
                                                    versions */
  
@@ -96,11 +95,20 @@ index be6a06b..fa8c0a9 100644
  
  #define GD_OP_VERSION_3_7_0    30700 /* Op-version for GlusterFS 3.7.0 */
  
+@@ -68,8 +79,6 @@
+ 
+ #define GD_OP_VERSION_3_8_0    30800 /* Op-version for GlusterFS 3.8.0 */
+ 
+-#define GD_OP_VER_PERSISTENT_AFR_XATTRS GD_OP_VERSION_3_6_0
+-
+ #include "xlator.h"
+ 
+ /* THIS */
 diff --git a/xlators/mgmt/glusterd/src/glusterd-brick-ops.c b/xlators/mgmt/glusterd/src/glusterd-brick-ops.c
-index 99b5261..859795b 100644
+index a90114a..7522003 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-brick-ops.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-brick-ops.c
-@@ -1287,7 +1287,7 @@ glusterd_op_perform_add_bricks (glusterd_volinfo_t *volinfo, int32_t count,
+@@ -1377,7 +1377,7 @@ glusterd_op_perform_add_bricks (glusterd_volinfo_t *volinfo, int32_t count,
                  /* A bricks mount dir is required only by snapshots which were
                   * introduced in gluster-3.6.0
                   */
@@ -109,7 +117,7 @@ index 99b5261..859795b 100644
                          brick_mount_dir = NULL;
  
                          snprintf (key, sizeof(key), "brick%d.mount_dir", i);
-@@ -1691,7 +1691,7 @@ glusterd_op_stage_add_brick (dict_t *dict, char **op_errstr, dict_t *rsp_dict)
+@@ -1860,7 +1860,7 @@ glusterd_op_stage_add_brick (dict_t *dict, char **op_errstr, dict_t *rsp_dict)
                          /* A bricks mount dir is required only by snapshots which were
                           * introduced in gluster-3.6.0
                           */
@@ -118,7 +126,7 @@ index 99b5261..859795b 100644
                                  ret = glusterd_get_brick_mount_dir
                                          (brickinfo->path, brickinfo->hostname,
                                           brickinfo->mount_dir);
-@@ -1992,12 +1992,12 @@ glusterd_op_stage_remove_brick (dict_t *dict, char **op_errstr)
+@@ -2162,12 +2162,12 @@ glusterd_op_stage_remove_brick (dict_t *dict, char **op_errstr)
                  }
  
                  /* Check if the connected clients are all of version
@@ -134,10 +142,10 @@ index 99b5261..859795b 100644
                          ret = gf_asprintf (op_errstr, "Volume %s has one or "
                                             "more connected clients of a version"
 diff --git a/xlators/mgmt/glusterd/src/glusterd-handler.c b/xlators/mgmt/glusterd/src/glusterd-handler.c
-index fd01f02..9dce8ff 100644
+index bf62290..8ca9d2a 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-handler.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-handler.c
-@@ -750,7 +750,7 @@ glusterd_op_txn_begin (rpcsvc_request_t *req, glusterd_op_t op, void *ctx,
+@@ -752,7 +752,7 @@ glusterd_op_txn_begin (rpcsvc_request_t *req, glusterd_op_t op, void *ctx,
          }
  
          /* Based on the op_version, acquire a cluster or mgmt_v3 lock */
@@ -146,7 +154,7 @@ index fd01f02..9dce8ff 100644
                  ret = glusterd_lock (MY_UUID);
                  if (ret) {
                          gf_msg (this->name, GF_LOG_ERROR, 0,
-@@ -800,7 +800,7 @@ glusterd_op_txn_begin (rpcsvc_request_t *req, glusterd_op_t op, void *ctx,
+@@ -802,7 +802,7 @@ glusterd_op_txn_begin (rpcsvc_request_t *req, glusterd_op_t op, void *ctx,
  local_locking_done:
          /* If no volname is given as a part of the command, locks will
           * not be held, hence sending stage event. */
@@ -155,7 +163,7 @@ index fd01f02..9dce8ff 100644
                  event_type = GD_OP_EVENT_START_LOCK;
          else {
                  txn_op_info.state.state = GD_OP_STATE_LOCK_SENT;
-@@ -832,7 +832,7 @@ out:
+@@ -834,7 +834,7 @@ out:
          if (locked && ret) {
                  /* Based on the op-version, we release the
                   * cluster or mgmt_v3 lock */
@@ -164,7 +172,7 @@ index fd01f02..9dce8ff 100644
                          glusterd_unlock (MY_UUID);
                  else {
                          ret = glusterd_mgmt_v3_unlock (volname, MY_UUID,
-@@ -4339,11 +4339,11 @@ __glusterd_handle_status_volume (rpcsvc_request_t *req)
+@@ -4359,11 +4359,11 @@ __glusterd_handle_status_volume (rpcsvc_request_t *req)
          }
  
          if ((cmd & GF_CLI_STATUS_SNAPD) &&
@@ -178,7 +186,7 @@ index fd01f02..9dce8ff 100644
                  ret = -1;
                  goto out;
          }
-@@ -5189,7 +5189,7 @@ __glusterd_peer_rpc_notify (struct rpc_clnt *rpc, void *mydata,
+@@ -5219,7 +5219,7 @@ __glusterd_peer_rpc_notify (struct rpc_clnt *rpc, void *mydata,
                          glusterd_friend_sm_state_name_get (peerinfo->state.state));
  
                  if (peerinfo->connected) {
@@ -188,10 +196,10 @@ index fd01f02..9dce8ff 100644
                                  if (!gf_uuid_is_null (uuid) &&
                                      !gf_uuid_compare (peerinfo->uuid, uuid))
 diff --git a/xlators/mgmt/glusterd/src/glusterd-op-sm.c b/xlators/mgmt/glusterd/src/glusterd-op-sm.c
-index 8c39c30..86b6c48 100644
+index e9f261c..9194077 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-op-sm.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-op-sm.c
-@@ -196,7 +196,7 @@ glusterd_generate_txn_id (dict_t *dict, uuid_t **txn_id)
+@@ -192,7 +192,7 @@ glusterd_generate_txn_id (dict_t *dict, uuid_t **txn_id)
          if (!*txn_id)
                  goto out;
  
@@ -200,7 +208,7 @@ index 8c39c30..86b6c48 100644
                  gf_uuid_copy (**txn_id, priv->global_txn_id);
          else
                  gf_uuid_generate (**txn_id);
-@@ -1603,11 +1603,11 @@ glusterd_op_stage_status_volume (dict_t *dict, char **op_errstr)
+@@ -1621,11 +1621,11 @@ glusterd_op_stage_status_volume (dict_t *dict, char **op_errstr)
          }
  
          if ((cmd & GF_CLI_STATUS_SNAPD) &&
@@ -214,7 +222,7 @@ index 8c39c30..86b6c48 100644
                  ret = -1;
                  goto out;
          }
-@@ -3448,7 +3448,7 @@ glusterd_op_ac_send_lock (glusterd_op_sm_event_t *event, void *ctx)
+@@ -3475,7 +3475,7 @@ glusterd_op_ac_send_lock (glusterd_op_sm_event_t *event, void *ctx)
                          continue;
  
                  /* Based on the op_version, acquire a cluster or mgmt_v3 lock */
@@ -223,7 +231,7 @@ index 8c39c30..86b6c48 100644
                          proc = &peerinfo->mgmt->proctable
                                            [GLUSTERD_MGMT_CLUSTER_LOCK];
                          if (proc->fn) {
-@@ -3550,7 +3550,7 @@ glusterd_op_ac_send_unlock (glusterd_op_sm_event_t *event, void *ctx)
+@@ -3586,7 +3586,7 @@ glusterd_op_ac_send_unlock (glusterd_op_sm_event_t *event, void *ctx)
                          continue;
                  /* Based on the op_version,
                   * release the cluster or mgmt_v3 lock */
@@ -232,7 +240,7 @@ index 8c39c30..86b6c48 100644
                          proc = &peerinfo->mgmt->proctable
                                            [GLUSTERD_MGMT_CLUSTER_UNLOCK];
                          if (proc->fn) {
-@@ -4539,7 +4539,7 @@ glusterd_op_modify_op_ctx (glusterd_op_t op, void *ctx)
+@@ -4612,7 +4612,7 @@ glusterd_op_modify_op_ctx (glusterd_op_t op, void *ctx)
                  count = brick_index_max + other_count + 1;
  
                  /*
@@ -241,7 +249,7 @@ index 8c39c30..86b6c48 100644
                   * rdma port in older key. Changing that value from here
                   * to support backward compatibility
                   */
-@@ -4558,7 +4558,7 @@ glusterd_op_modify_op_ctx (glusterd_op_t op, void *ctx)
+@@ -4631,7 +4631,7 @@ glusterd_op_modify_op_ctx (glusterd_op_t op, void *ctx)
                           }
                   }
                   glusterd_volinfo_find (volname, &volinfo);
@@ -250,7 +258,7 @@ index 8c39c30..86b6c48 100644
                       volinfo->transport_type == GF_TRANSPORT_RDMA) {
                           ret = glusterd_op_modify_port_key (op_ctx,
                                                              brick_index_max);
-@@ -5127,7 +5127,7 @@ glusterd_op_txn_complete (uuid_t *txn_id)
+@@ -5267,7 +5267,7 @@ glusterd_op_txn_complete (uuid_t *txn_id)
          glusterd_op_clear_errstr ();
  
          /* Based on the op-version, we release the cluster or mgmt_v3 lock */
@@ -260,10 +268,10 @@ index 8c39c30..86b6c48 100644
                  /* unlock cant/shouldnt fail here!! */
                  if (ret)
 diff --git a/xlators/mgmt/glusterd/src/glusterd-peer-utils.c b/xlators/mgmt/glusterd/src/glusterd-peer-utils.c
-index 607ad3d..155add4 100644
+index 4131296..72d6b17 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-peer-utils.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-peer-utils.c
-@@ -526,7 +526,7 @@ out:
+@@ -555,7 +555,7 @@ out:
   * @prefix. All the parameters are compulsory.
   *
   * The complete address list is added to the dict only if the cluster op-version
@@ -272,7 +280,7 @@ index 607ad3d..155add4 100644
   */
  int
  gd_add_friend_to_dict (glusterd_peerinfo_t *friend, dict_t *dict,
-@@ -581,7 +581,7 @@ gd_add_friend_to_dict (glusterd_peerinfo_t *friend, dict_t *dict,
+@@ -610,7 +610,7 @@ gd_add_friend_to_dict (glusterd_peerinfo_t *friend, dict_t *dict,
                  goto out;
          }
  
@@ -281,7 +289,7 @@ index 607ad3d..155add4 100644
                  ret = 0;
                  goto out;
          }
-@@ -771,7 +771,7 @@ gd_update_peerinfo_from_dict (glusterd_peerinfo_t *peerinfo, dict_t *dict,
+@@ -800,7 +800,7 @@ gd_update_peerinfo_from_dict (glusterd_peerinfo_t *peerinfo, dict_t *dict,
                  GF_FREE (peerinfo->hostname);
          peerinfo->hostname = gf_strdup (hostname);
  
@@ -290,7 +298,7 @@ index 607ad3d..155add4 100644
                  ret = 0;
                  goto out;
          }
-@@ -885,7 +885,7 @@ gd_add_peer_hostnames_to_dict (glusterd_peerinfo_t *peerinfo, dict_t *dict,
+@@ -914,7 +914,7 @@ gd_add_peer_hostnames_to_dict (glusterd_peerinfo_t *peerinfo, dict_t *dict,
          conf = this->private;
          GF_VALIDATE_OR_GOTO (this->name, (conf != NULL), out);
  
@@ -300,10 +308,10 @@ index 607ad3d..155add4 100644
                  goto out;
          }
 diff --git a/xlators/mgmt/glusterd/src/glusterd-rebalance.c b/xlators/mgmt/glusterd/src/glusterd-rebalance.c
-index 356cc90..09d5883 100644
+index 35fa462..9ecbdfb 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-rebalance.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-rebalance.c
-@@ -684,13 +684,13 @@ glusterd_op_stage_rebalance (dict_t *dict, char **op_errstr)
+@@ -683,13 +683,13 @@ glusterd_op_stage_rebalance (dict_t *dict, char **op_errstr)
          case GF_DEFRAG_CMD_START:
          case GF_DEFRAG_CMD_START_LAYOUT_FIX:
                  /* Check if the connected clients are all of version
@@ -320,10 +328,10 @@ index 356cc90..09d5883 100644
                          ret = gf_asprintf (op_errstr, "Volume %s has one or "
                                             "more connected clients of a version"
 diff --git a/xlators/mgmt/glusterd/src/glusterd-replace-brick.c b/xlators/mgmt/glusterd/src/glusterd-replace-brick.c
-index f1c3637..d0a1126 100644
+index 2b21207..7bd1de3 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-replace-brick.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-replace-brick.c
-@@ -496,7 +496,7 @@ glusterd_op_stage_replace_brick (dict_t *dict, char **op_errstr,
+@@ -432,7 +432,7 @@ glusterd_op_stage_replace_brick (dict_t *dict, char **op_errstr,
                  if (ret)
                          goto out;
  
@@ -332,7 +340,7 @@ index f1c3637..d0a1126 100644
                  /* A bricks mount dir is required only by snapshots which were
                   * introduced in gluster-3.6.0
                   */
-@@ -635,7 +635,7 @@ glusterd_op_perform_replace_brick (glusterd_volinfo_t  *volinfo,
+@@ -572,7 +572,7 @@ glusterd_op_perform_replace_brick (glusterd_volinfo_t  *volinfo,
          /* A bricks mount dir is required only by snapshots which were
           * introduced in gluster-3.6.0
           */
@@ -342,10 +350,10 @@ index f1c3637..d0a1126 100644
                  if (ret) {
                          gf_msg (this->name, GF_LOG_ERROR, errno,
 diff --git a/xlators/mgmt/glusterd/src/glusterd-rpc-ops.c b/xlators/mgmt/glusterd/src/glusterd-rpc-ops.c
-index acc4e55..5a06455 100644
+index 890ccf0..d37a8f2 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-rpc-ops.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-rpc-ops.c
-@@ -297,11 +297,11 @@ __glusterd_probe_cbk (struct rpc_req *req, struct iovec *iov,
+@@ -292,11 +292,11 @@ __glusterd_probe_cbk (struct rpc_req *req, struct iovec *iov,
           * we need to add the new hostname to the peer.
           *
           * This addition should only be done for cluster op-version >=
@@ -359,7 +367,7 @@ index acc4e55..5a06455 100644
              (gf_uuid_compare (rsp.uuid, peerinfo->uuid) == 0)) {
                  ctx = ((call_frame_t *)myframe)->local;
                  /* Presence of ctx->req implies this probe was started by a cli
-@@ -1540,7 +1540,7 @@ glusterd_rpc_friend_add (call_frame_t *frame, xlator_t *this,
+@@ -1583,7 +1583,7 @@ glusterd_rpc_friend_add (call_frame_t *frame, xlator_t *this,
                  goto out;
          }
  
@@ -369,10 +377,10 @@ index acc4e55..5a06455 100644
                  if (ret) {
                          gf_msg (this->name, GF_LOG_ERROR, 0,
 diff --git a/xlators/mgmt/glusterd/src/glusterd-sm.c b/xlators/mgmt/glusterd/src/glusterd-sm.c
-index cbc5eeb..f1bdcbd 100644
+index c1fb318..2925788 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-sm.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-sm.c
-@@ -936,7 +936,7 @@ glusterd_ac_handle_friend_add_req (glusterd_friend_sm_event_t *event, void *ctx)
+@@ -933,7 +933,7 @@ glusterd_ac_handle_friend_add_req (glusterd_friend_sm_event_t *event, void *ctx)
          /* Compare missed_snapshot list with the peer *
           * if volume comparison is successful */
          if ((op_ret == 0) &&
@@ -382,10 +390,10 @@ index cbc5eeb..f1bdcbd 100644
                  if (ret) {
                          gf_msg (this->name, GF_LOG_ERROR, 0,
 diff --git a/xlators/mgmt/glusterd/src/glusterd-snapshot-utils.c b/xlators/mgmt/glusterd/src/glusterd-snapshot-utils.c
-index 70c796a..e95d6ab 100644
+index 36adb7f..a4660c7 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-snapshot-utils.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-snapshot-utils.c
-@@ -472,7 +472,7 @@ gd_add_brick_snap_details_to_dict (dict_t *dict, char *prefix,
+@@ -468,7 +468,7 @@ gd_add_brick_snap_details_to_dict (dict_t *dict, char *prefix,
          GF_VALIDATE_OR_GOTO (this->name, (prefix != NULL), out);
          GF_VALIDATE_OR_GOTO (this->name, (brickinfo != NULL), out);
  
@@ -394,7 +402,7 @@ index 70c796a..e95d6ab 100644
                  ret = 0;
                  goto out;
          }
-@@ -554,7 +554,7 @@ gd_add_vol_snap_details_to_dict (dict_t *dict, char *prefix,
+@@ -550,7 +550,7 @@ gd_add_vol_snap_details_to_dict (dict_t *dict, char *prefix,
          GF_VALIDATE_OR_GOTO (this->name, (volinfo != NULL), out);
          GF_VALIDATE_OR_GOTO (this->name, (prefix != NULL), out);
  
@@ -403,7 +411,7 @@ index 70c796a..e95d6ab 100644
                  ret = 0;
                  goto out;
          }
-@@ -882,7 +882,7 @@ gd_import_new_brick_snap_details (dict_t *dict, char *prefix,
+@@ -878,7 +878,7 @@ gd_import_new_brick_snap_details (dict_t *dict, char *prefix,
          GF_VALIDATE_OR_GOTO (this->name, (prefix != NULL), out);
          GF_VALIDATE_OR_GOTO (this->name, (brickinfo != NULL), out);
  
@@ -412,7 +420,7 @@ index 70c796a..e95d6ab 100644
                  ret = 0;
                  goto out;
          }
-@@ -942,8 +942,8 @@ out:
+@@ -939,8 +939,8 @@ out:
   * Imports the snapshot details of a volume if required and available
   *
   * Snapshot details will be imported only if cluster.op_version is greater than
@@ -423,7 +431,7 @@ index 70c796a..e95d6ab 100644
   */
  int
  gd_import_volume_snap_details (dict_t *dict, glusterd_volinfo_t *volinfo,
-@@ -965,7 +965,7 @@ gd_import_volume_snap_details (dict_t *dict, glusterd_volinfo_t *volinfo,
+@@ -962,7 +962,7 @@ gd_import_volume_snap_details (dict_t *dict, glusterd_volinfo_t *volinfo,
          GF_VALIDATE_OR_GOTO (this->name, (prefix != NULL), out);
          GF_VALIDATE_OR_GOTO (this->name, (volname != NULL), out);
  
@@ -433,10 +441,10 @@ index 70c796a..e95d6ab 100644
                  goto out;
          }
 diff --git a/xlators/mgmt/glusterd/src/glusterd-snapshot.c b/xlators/mgmt/glusterd/src/glusterd-snapshot.c
-index f66ee1e..3365e5f 100644
+index 6e4894b..85f2a3f 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-snapshot.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-snapshot.c
-@@ -9091,7 +9091,7 @@ glusterd_handle_snapshot_fn (rpcsvc_request_t *req)
+@@ -9219,7 +9219,7 @@ glusterd_handle_snapshot_fn (rpcsvc_request_t *req)
                  goto out;
          }
  
@@ -445,7 +453,7 @@ index f66ee1e..3365e5f 100644
                  snprintf (err_str, sizeof (err_str), "Cluster operating version"
                            " is lesser than the supported version "
                            "for a snapshot");
-@@ -9099,7 +9099,7 @@ glusterd_handle_snapshot_fn (rpcsvc_request_t *req)
+@@ -9227,7 +9227,7 @@ glusterd_handle_snapshot_fn (rpcsvc_request_t *req)
                  gf_msg (this->name, GF_LOG_ERROR, 0,
                          GD_MSG_UNSUPPORTED_VERSION,
                          "%s (%d < %d)", err_str,
@@ -455,10 +463,10 @@ index f66ee1e..3365e5f 100644
                  goto out;
          }
 diff --git a/xlators/mgmt/glusterd/src/glusterd-store.c b/xlators/mgmt/glusterd/src/glusterd-store.c
-index 361ecb8..4be1317 100644
+index 8cf3b5d..5a86aee 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-store.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-store.c
-@@ -309,7 +309,7 @@ gd_store_brick_snap_details_write (int fd, glusterd_brickinfo_t *brickinfo)
+@@ -306,7 +306,7 @@ gd_store_brick_snap_details_write (int fd, glusterd_brickinfo_t *brickinfo)
          GF_VALIDATE_OR_GOTO (this->name, (fd > 0), out);
          GF_VALIDATE_OR_GOTO (this->name, (brickinfo != NULL), out);
  
@@ -467,7 +475,7 @@ index 361ecb8..4be1317 100644
                  ret = 0;
                  goto out;
          }
-@@ -790,7 +790,7 @@ glusterd_volume_write_snap_details (int fd, glusterd_volinfo_t *volinfo)
+@@ -792,7 +792,7 @@ glusterd_volume_write_snap_details (int fd, glusterd_volinfo_t *volinfo)
          GF_VALIDATE_OR_GOTO (this->name, (fd > 0), out);
          GF_VALIDATE_OR_GOTO (this->name, (volinfo != NULL), out);
  
@@ -476,7 +484,7 @@ index 361ecb8..4be1317 100644
                  ret = 0;
                  goto out;
          }
-@@ -2157,7 +2157,7 @@ glusterd_store_retrieve_snapd (glusterd_volinfo_t *volinfo)
+@@ -2193,7 +2193,7 @@ glusterd_store_retrieve_snapd (glusterd_volinfo_t *volinfo)
          conf = THIS->private;
          GF_ASSERT (volinfo);
  
@@ -485,7 +493,7 @@ index 361ecb8..4be1317 100644
                  ret = 0;
                  goto out;
          }
-@@ -2165,15 +2165,16 @@ glusterd_store_retrieve_snapd (glusterd_volinfo_t *volinfo)
+@@ -2201,15 +2201,16 @@ glusterd_store_retrieve_snapd (glusterd_volinfo_t *volinfo)
          /*
           * This is needed for upgrade situations. Say a volume is created with
           * older version of glusterfs and upgraded to a glusterfs version equal
@@ -512,10 +520,10 @@ index 361ecb8..4be1317 100644
  
          if (!dict_get_str_boolean (volinfo->dict, "features.uss", _gf_false)) {
 diff --git a/xlators/mgmt/glusterd/src/glusterd-syncop.c b/xlators/mgmt/glusterd/src/glusterd-syncop.c
-index 8ff7bde..18272f4 100644
+index 7c5721f..a233f34 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-syncop.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-syncop.c
-@@ -1782,7 +1782,7 @@ gd_sync_task_begin (dict_t *op_ctx, rpcsvc_request_t * req)
+@@ -1798,7 +1798,7 @@ gd_sync_task_begin (dict_t *op_ctx, rpcsvc_request_t * req)
                  goto out;
          }
  
@@ -525,10 +533,10 @@ index 8ff7bde..18272f4 100644
  
          /* Based on the op_version, acquire a cluster or mgmt_v3 lock */
 diff --git a/xlators/mgmt/glusterd/src/glusterd-utils.c b/xlators/mgmt/glusterd/src/glusterd-utils.c
-index 73cdf16..bc4f7ae 100644
+index 5bfa809..46a3509 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-utils.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-utils.c
-@@ -9967,10 +9967,10 @@ gd_update_volume_op_versions (glusterd_volinfo_t *volinfo)
+@@ -10228,10 +10228,10 @@ gd_update_volume_op_versions (glusterd_volinfo_t *volinfo)
          }
  
          if (volinfo->type == GF_CLUSTER_TYPE_DISPERSE) {
@@ -544,10 +552,10 @@ index 73cdf16..bc4f7ae 100644
  
          return;
 diff --git a/xlators/mgmt/glusterd/src/glusterd-volume-ops.c b/xlators/mgmt/glusterd/src/glusterd-volume-ops.c
-index 8fd24f9..afbd7f2 100644
+index 72e14b0..2b1c50a 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-volume-ops.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-volume-ops.c
-@@ -1261,7 +1261,7 @@ glusterd_op_stage_create_volume (dict_t *dict, char **op_errstr,
+@@ -1283,7 +1283,7 @@ glusterd_op_stage_create_volume (dict_t *dict, char **op_errstr,
                          /* A bricks mount dir is required only by snapshots which were
                           * introduced in gluster-3.6.0
                           */
@@ -556,7 +564,7 @@ index 8fd24f9..afbd7f2 100644
                                  ret = glusterd_get_brick_mount_dir
                                          (brick_info->path, brick_info->hostname,
                                           brick_info->mount_dir);
-@@ -1538,7 +1538,7 @@ glusterd_op_stage_start_volume (dict_t *dict, char **op_errstr,
+@@ -1569,7 +1569,7 @@ glusterd_op_stage_start_volume (dict_t *dict, char **op_errstr,
                  /* A bricks mount dir is required only by snapshots which were
                   * introduced in gluster-3.6.0
                   */
@@ -565,7 +573,7 @@ index 8fd24f9..afbd7f2 100644
                          if (strlen(brickinfo->mount_dir) < 1) {
                                  ret = glusterd_get_brick_mount_dir
                                          (brickinfo->path, brickinfo->hostname,
-@@ -2210,10 +2210,10 @@ glusterd_op_create_volume (dict_t *dict, char **op_errstr)
+@@ -2253,10 +2253,10 @@ glusterd_op_create_volume (dict_t *dict, char **op_errstr)
                                   "redundancy count for volume %s", volname);
                          goto out;
                  }
@@ -578,7 +586,7 @@ index 8fd24f9..afbd7f2 100644
                          ret = -1;
                          goto out;
                  }
-@@ -2315,7 +2315,7 @@ glusterd_op_create_volume (dict_t *dict, char **op_errstr)
+@@ -2359,7 +2359,7 @@ glusterd_op_create_volume (dict_t *dict, char **op_errstr)
                  /* A bricks mount dir is required only by snapshots which were
                   * introduced in gluster-3.6.0
                   */
@@ -587,7 +595,7 @@ index 8fd24f9..afbd7f2 100644
                          brick_mount_dir = NULL;
                          snprintf (key, sizeof(key), "brick%d.mount_dir", i);
                          ret = dict_get_str (dict, key, &brick_mount_dir);
-@@ -2478,7 +2478,7 @@ glusterd_op_start_volume (dict_t *dict, char **op_errstr)
+@@ -2545,7 +2545,7 @@ glusterd_op_start_volume (dict_t *dict, char **op_errstr)
          /* A bricks mount dir is required only by snapshots which were
           * introduced in gluster-3.6.0
           */
@@ -597,10 +605,10 @@ index 8fd24f9..afbd7f2 100644
                                           brick_list) {
                          brick_count++;
 diff --git a/xlators/mgmt/glusterd/src/glusterd-volume-set.c b/xlators/mgmt/glusterd/src/glusterd-volume-set.c
-index b882168..ccc800c 100644
+index 1e24ada..be624b7 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-volume-set.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-volume-set.c
-@@ -913,7 +913,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1061,7 +1061,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key         = "cluster.subvols-per-directory",
            .voltype     = "cluster/distribute",
            .option      = "directory-layout-spread",
@@ -609,7 +617,7 @@ index b882168..ccc800c 100644
            .validate_fn = validate_subvols_per_directory,
            .flags       = OPT_FLAG_CLIENT_OPT
          },
-@@ -925,27 +925,27 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1073,27 +1073,27 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key        = "cluster.rsync-hash-regex",
            .voltype    = "cluster/distribute",
            .type       = NO_DOC,
@@ -641,7 +649,7 @@ index b882168..ccc800c 100644
            .flags      = OPT_FLAG_CLIENT_OPT,
          },
          { .key         = "cluster.rebal-throttle",
-@@ -967,12 +967,12 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1125,12 +1125,12 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype    = "cluster/nufa",
            .option     = "local-volume-name",
            .type       = NO_DOC,
@@ -656,7 +664,7 @@ index b882168..ccc800c 100644
          },
  
          /* Switch xlator options (Distribute special case) */
-@@ -980,14 +980,14 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1138,14 +1138,14 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype    = "cluster/distribute",
            .option     = "!switch",
            .type       = NO_DOC,
@@ -673,7 +681,7 @@ index b882168..ccc800c 100644
            .flags      = OPT_FLAG_CLIENT_OPT
          },
  
-@@ -1110,18 +1110,18 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1273,18 +1273,18 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          },
          { .key        = "cluster.readdir-failover",
            .voltype    = "cluster/replicate",
@@ -694,8 +702,8 @@ index b882168..ccc800c 100644
 +          .op_version = GD_OP_VERSION_RHS_3_0_4,
            .flags      = OPT_FLAG_CLIENT_OPT
          },
-         { .key         = "cluster.stripe-block-size",
-@@ -1181,45 +1181,45 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+         { .key        = "cluster.heal-wait-queue-length",
+@@ -1360,45 +1360,45 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key         = "diagnostics.brick-logger",
            .voltype     = "debug/io-stats",
            .option      = "!logger",
@@ -748,8 +756,8 @@ index b882168..ccc800c 100644
 +          .op_version = GD_OP_VERSION_RHS_3_0,
            .flags      = OPT_FLAG_CLIENT_OPT
          },
- 
-@@ -1284,7 +1284,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+         { .key         = "diagnostics.stats-dump-interval",
+@@ -1483,7 +1483,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          },
          { .key         = "performance.least-rate-limit",
            .voltype     = "performance/io-threads",
@@ -758,7 +766,7 @@ index b882168..ccc800c 100644
          },
  
          /* Other perf xlators' options */
-@@ -1303,7 +1303,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1502,7 +1502,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key        = "performance.nfs.flush-behind",
            .voltype    = "performance/write-behind",
            .option     = "flush-behind",
@@ -767,7 +775,7 @@ index b882168..ccc800c 100644
            .flags      = OPT_FLAG_CLIENT_OPT
          },
          { .key        = "performance.write-behind-window-size",
-@@ -1329,43 +1329,43 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1528,43 +1528,43 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key        = "performance.nfs.write-behind-window-size",
            .voltype    = "performance/write-behind",
            .option     = "cache-size",
@@ -818,7 +826,7 @@ index b882168..ccc800c 100644
            .flags      = OPT_FLAG_CLIENT_OPT
          },
          { .key        = "performance.read-ahead-page-count",
-@@ -1387,7 +1387,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1594,7 +1594,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
  	  .voltype     = "encryption/crypt",
  	  .option      = "!feat",
  	  .value       = "off",
@@ -827,7 +835,7 @@ index b882168..ccc800c 100644
  	  .description = "enable/disable client-side encryption for "
                           "the volume.",
  	  .flags       = OPT_FLAG_CLIENT_OPT | OPT_FLAG_XLATOR_OPT
-@@ -1395,17 +1395,17 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1602,17 +1602,17 @@ struct volopt_map_entry glusterd_volopt_map[] = {
  
          { .key         = "encryption.master-key",
            .voltype     = "encryption/crypt",
@@ -848,7 +856,7 @@ index b882168..ccc800c 100644
            .flags      = OPT_FLAG_CLIENT_OPT
          },
  
-@@ -1447,7 +1447,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1655,7 +1655,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key        = "network.remote-dio",
            .voltype    = "protocol/client",
            .option     = "filter-O_DIRECT",
@@ -857,7 +865,7 @@ index b882168..ccc800c 100644
            .flags      = OPT_FLAG_CLIENT_OPT
          },
          { .key         = "client.own-thread",
-@@ -1458,7 +1458,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1666,7 +1666,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          },
          { .key         = "client.event-threads",
            .voltype     = "protocol/client",
@@ -866,7 +874,7 @@ index b882168..ccc800c 100644
          },
  
          /* Server xlator options */
-@@ -1502,17 +1502,17 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1710,17 +1710,17 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key         = "server.root-squash",
            .voltype     = "protocol/server",
            .option      = "root-squash",
@@ -887,7 +895,7 @@ index b882168..ccc800c 100644
          },
          { .key         = "server.statedump-path",
            .voltype     = "protocol/server",
-@@ -1523,7 +1523,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1731,7 +1731,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype     = "protocol/server",
            .option      = "rpc.outstanding-rpc-limit",
            .type        = GLOBAL_DOC,
@@ -896,7 +904,7 @@ index b882168..ccc800c 100644
          },
          { .key         = "features.lock-heal",
            .voltype     = "protocol/server",
-@@ -1548,11 +1548,11 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1757,11 +1757,11 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .option      = "!ssl-allow",
            .value       = "*",
            .type        = NO_DOC,
@@ -910,7 +918,7 @@ index b882168..ccc800c 100644
          },
          { .key         = "server.dynamic-auth",
            .voltype     = "protocol/server",
-@@ -1561,11 +1561,11 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1770,11 +1770,11 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key         = "client.send-gids",
            .voltype     = "protocol/client",
            .type        = NO_DOC,
@@ -924,7 +932,7 @@ index b882168..ccc800c 100644
          },
          { .key         = "server.own-thread",
            .voltype     = "protocol/server",
-@@ -1575,7 +1575,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1784,7 +1784,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          },
          { .key         = "server.event-threads",
            .voltype     = "protocol/server",
@@ -933,7 +941,7 @@ index b882168..ccc800c 100644
          },
  
          /* Generic transport options */
-@@ -1602,12 +1602,12 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1811,12 +1811,12 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key         = SSL_CERT_DEPTH_OPT,
            .voltype     = "rpc-transport/socket",
            .option      = "!ssl-cert-depth",
@@ -948,7 +956,7 @@ index b882168..ccc800c 100644
          },
          { .key        = SSL_DH_PARAM_OPT,
            .voltype     = "rpc-transport/socket",
-@@ -1642,7 +1642,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1857,7 +1857,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype     = "performance/readdir-ahead",
            .option      = "!perf",
            .value       = "off",
@@ -957,17 +965,8 @@ index b882168..ccc800c 100644
            .description = "enable/disable readdir-ahead translator in the volume.",
            .flags       = OPT_FLAG_CLIENT_OPT | OPT_FLAG_XLATOR_OPT
          },
-@@ -1751,7 +1751,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
-           .voltype     = "features/qemu-block",
-           .option      = "!feat",
-           .value       = "off",
--          .op_version  = 3,
-+          .op_version  = GD_OP_VERSION_RHS_3_0,
-           .description = "enable/disable file-snapshot feature in the "
-                          "volume.",
-           .flags       = OPT_FLAG_CLIENT_OPT | OPT_FLAG_XLATOR_OPT
-@@ -1759,7 +1759,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
- 
+@@ -1964,7 +1964,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+ 	/* Feature translators */
          { .key         = "features.uss",
            .voltype     = "features/snapview-server",
 -          .op_version  = GD_OP_VERSION_3_6_0,
@@ -975,7 +974,7 @@ index b882168..ccc800c 100644
            .value       = "off",
            .flags       = OPT_FLAG_CLIENT_OPT | OPT_FLAG_XLATOR_OPT,
            .validate_fn = validate_uss,
-@@ -1769,7 +1769,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1974,7 +1974,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
  
          { .key         = "features.snapshot-directory",
            .voltype     = "features/snapview-client",
@@ -984,7 +983,7 @@ index b882168..ccc800c 100644
            .value       = ".snaps",
            .flags       = OPT_FLAG_CLIENT_OPT | OPT_FLAG_XLATOR_OPT,
            .validate_fn = validate_uss_dir,
-@@ -1780,7 +1780,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -1985,7 +1985,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
  
          { .key         = "features.show-snapshot-directory",
            .voltype     = "features/snapview-client",
@@ -993,7 +992,7 @@ index b882168..ccc800c 100644
            .value       = "off",
            .flags       = OPT_FLAG_CLIENT_OPT | OPT_FLAG_XLATOR_OPT,
            .description = "show entry point in readdir output of "
-@@ -1795,35 +1795,35 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -2000,35 +2000,35 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype     = "features/cdc",
            .option      = "!feat",
            .value       = "off",
@@ -1035,7 +1034,7 @@ index b882168..ccc800c 100644
          },
  #endif
  
-@@ -1846,25 +1846,25 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -2051,25 +2051,25 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype       = "features/quota",
            .option        = "default-soft-limit",
            .type          = NO_DOC,
@@ -1065,7 +1064,7 @@ index b882168..ccc800c 100644
          },
          { .key           = "features.quota-deem-statfs",
            .voltype       = "features/quota",
-@@ -1979,25 +1979,25 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -2184,25 +2184,25 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype     = "debug/error-gen",
            .option      = "failure",
            .type        = NO_DOC,
@@ -1095,7 +1094,7 @@ index b882168..ccc800c 100644
          },
  
  
-@@ -2048,7 +2048,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -2253,7 +2253,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype     = "nfs/server",
            .option      = "rpc.outstanding-rpc-limit",
            .type        = GLOBAL_DOC,
@@ -1104,7 +1103,7 @@ index b882168..ccc800c 100644
          },
          { .key         = "nfs.port",
            .voltype     = "nfs/server",
-@@ -2123,7 +2123,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -2329,7 +2329,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype     = "nfs/server",
            .option      = "nfs.acl",
            .type        = GLOBAL_DOC,
@@ -1113,7 +1112,7 @@ index b882168..ccc800c 100644
          },
          { .key         = "nfs.mount-udp",
            .voltype     = "nfs/server",
-@@ -2141,13 +2141,13 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -2347,13 +2347,13 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype     = "nfs/server",
            .option      = "nfs.rpc-statd",
            .type        = NO_DOC,
@@ -1129,7 +1128,7 @@ index b882168..ccc800c 100644
          },
          { .key         = "nfs.server-aux-gids",
            .voltype     = "nfs/server",
-@@ -2159,31 +2159,31 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -2365,31 +2365,31 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype     = "nfs/server",
            .option      = "nfs.drc",
            .type        = GLOBAL_DOC,
@@ -1164,9 +1163,9 @@ index b882168..ccc800c 100644
 -          .op_version  = 3
 +          .op_version  = 2
          },
- 
-         /* Cli options for Export authentication on nfs mount */
-@@ -2210,7 +2210,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+         { .key         = "nfs.rdirplus",
+           .voltype     = "nfs/server",
+@@ -2424,7 +2424,7 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key        = "features.read-only",
            .voltype    = "features/read-only",
            .option     = "read-only",
@@ -1174,8 +1173,8 @@ index b882168..ccc800c 100644
 +          .op_version = 2,
            .flags      = OPT_FLAG_CLIENT_OPT | OPT_FLAG_XLATOR_OPT
          },
-         { .key        = "features.worm",
-@@ -2226,15 +2226,15 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+         { .key         = "features.worm",
+@@ -2467,15 +2467,15 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          },
          { .key         = "storage.batch-fsync-mode",
            .voltype     = "storage/posix",
@@ -1194,7 +1193,7 @@ index b882168..ccc800c 100644
          },
          { .key         = "storage.owner-uid",
            .voltype     = "storage/posix",
-@@ -2248,20 +2248,20 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -2489,20 +2489,20 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          },
          { .key         = "storage.node-uuid-pathinfo",
            .voltype     = "storage/posix",
@@ -1219,7 +1218,7 @@ index b882168..ccc800c 100644
          },
          { .key        = "config.memory-accounting",
            .voltype    = "mgmt/glusterd",
-@@ -2277,43 +2277,43 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -2518,43 +2518,43 @@ struct volopt_map_entry glusterd_volopt_map[] = {
          { .key         = GLUSTERD_QUORUM_TYPE_KEY,
            .voltype     = "mgmt/glusterd",
            .value       = "off",
@@ -1271,7 +1270,7 @@ index b882168..ccc800c 100644
          },
          { .key         = "changelog.capture-del-path",
            .voltype     = "features/changelog",
-@@ -2324,16 +2324,16 @@ struct volopt_map_entry glusterd_volopt_map[] = {
+@@ -2565,16 +2565,16 @@ struct volopt_map_entry glusterd_volopt_map[] = {
            .voltype     = "features/barrier",
            .value       = "disable",
            .type        = NO_DOC,

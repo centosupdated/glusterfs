@@ -1,0 +1,46 @@
+From e054a627d7eaeede423bc25a6c1cc472b2526846 Mon Sep 17 00:00:00 2001
+From: Poornima G <pgurusid@redhat.com>
+Date: Wed, 24 Aug 2016 09:55:32 +0530
+Subject: [PATCH 126/141] upcall: Add permission change flag to iatt flag
+
+Currently IATT_UPDATE_FLAGS is (UP_NLINK | UP_MODE | UP_OWN | UP_SIZE |
+UP_TIMES | UP_ATIME). But it should also have UP_PERM and permission bits
+are apart of IATT.
+
+This change will have no effect on the existing users as
+IATT_UPDATE_FLAGS is currently used only by md-cache. And the changes in
+md-cache to consume cache invalidation is not part of any release yet.
+
+Change-Id: I7efad44972add152f5f981d733fb8191dc7ef8ef
+BUG: 1284873
+Signed-off-by: Poornima G <pgurusid@redhat.com>
+Reviewed-on: http://review.gluster.org/15301
+NetBSD-regression: NetBSD Build System <jenkins@build.gluster.org>
+CentOS-regression: Gluster Build System <jenkins@build.gluster.org>
+Smoke: Gluster Build System <jenkins@build.gluster.org>
+Reviewed-by: Raghavendra G <rgowdapp@redhat.com>
+Reviewed-by: Prashanth Pai <ppai@redhat.com>
+Reviewed-by: Jeff Darcy <jdarcy@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/87039
+Reviewed-by: Rajesh Joseph <rjoseph@redhat.com>
+Tested-by: Rajesh Joseph <rjoseph@redhat.com>
+---
+ libglusterfs/src/upcall-utils.h |    2 +-
+ 1 files changed, 1 insertions(+), 1 deletions(-)
+
+diff --git a/libglusterfs/src/upcall-utils.h b/libglusterfs/src/upcall-utils.h
+index f4b15e3..64571c5 100644
+--- a/libglusterfs/src/upcall-utils.h
++++ b/libglusterfs/src/upcall-utils.h
+@@ -53,7 +53,7 @@
+ #define UP_NLINK_FLAGS          (UP_NLINK | UP_TIMES)
+ 
+ #define IATT_UPDATE_FLAGS       (UP_NLINK | UP_MODE | UP_OWN | UP_SIZE | \
+-                                 UP_TIMES | UP_ATIME)
++                                 UP_TIMES | UP_ATIME | UP_PERM)
+ 
+ typedef enum {
+         GF_UPCALL_EVENT_NULL,
+-- 
+1.7.1
+
