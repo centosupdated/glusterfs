@@ -1,0 +1,60 @@
+From 4f489835aa5b6c8e1ac309836efa11e37391d0f7 Mon Sep 17 00:00:00 2001
+From: Jiffin Tony Thottan <jthottan@redhat.com>
+Date: Tue, 6 Dec 2016 15:53:10 +0530
+Subject: [PATCH 343/361] ganesha/glusterd : create 'ganesha.conf' symlink for
+ nodes in ganesha cluster
+
+mainline:
+> BUG: 1401877
+> Reviewed-on: http://review.gluster.org/16041
+> Smoke: Gluster Build System <jenkins@build.gluster.org>
+> NetBSD-regression: NetBSD Build System <jenkins@build.gluster.org>
+> CentOS-regression: Gluster Build System <jenkins@build.gluster.org>
+> Reviewed-by: Kaleb KEITHLEY <kkeithle@redhat.com>
+> Reviewed-by: Atin Mukherjee <amukherj@redhat.com>
+(cherry picked from commit 3a178cd823d428b7283150735c19cb569a3eb27d)
+
+BUG: 1400816
+Change-Id: I27503558da176f0b1a1f0953a7e7ebe86976608d
+Signed-off-by: Jiffin Tony Thottan <jthottan@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/101295
+Tested-by: Milind Changire <mchangir@redhat.com>
+Reviewed-by: Atin Mukherjee <amukherj@redhat.com>
+---
+ xlators/mgmt/glusterd/src/glusterd-ganesha.c | 19 ++++++++++---------
+ 1 file changed, 10 insertions(+), 9 deletions(-)
+
+diff --git a/xlators/mgmt/glusterd/src/glusterd-ganesha.c b/xlators/mgmt/glusterd/src/glusterd-ganesha.c
+index 93c35c7..4a76e7e 100644
+--- a/xlators/mgmt/glusterd/src/glusterd-ganesha.c
++++ b/xlators/mgmt/glusterd/src/glusterd-ganesha.c
+@@ -819,16 +819,17 @@ start_ganesha (char **op_errstr)
+                 }
+         }
+ 
+-        runinit (&runner);
+-        runner_add_args (&runner, "sh", GANESHA_PREFIX"/ganesha-ha.sh",
+-                         "--setup-ganesha-conf-files", CONFDIR, "yes", NULL);
+-        ret =  runner_run (&runner);
+-        if (ret) {
+-                gf_asprintf (op_errstr, "creation of symlink ganesha.conf "
+-                             "in /etc/ganesha failed");
+-                goto out;
+-        }
+         if (check_host_list()) {
++                runinit (&runner);
++                runner_add_args (&runner, "sh", GANESHA_PREFIX"/ganesha-ha.sh",
++                                 "--setup-ganesha-conf-files", CONFDIR, "yes",
++                                 NULL);
++                ret =  runner_run (&runner);
++                if (ret) {
++                        gf_asprintf (op_errstr, "creation of symlink ganesha.conf "
++                                     "in /etc/ganesha failed");
++                        goto out;
++                }
+                 ret = manage_service ("start");
+                 if (ret)
+                         gf_asprintf (op_errstr, "NFS-Ganesha failed to start."
+-- 
+1.8.3.1
+

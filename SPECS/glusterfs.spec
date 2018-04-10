@@ -132,6 +132,7 @@
 %global _init_glusterd   %{_unitdir}/glusterd.service
 %global _init_glusterfsd %{_unitdir}/glusterfsd.service
 %global _init_glustereventsd %{_unitdir}/glustereventsd.service
+%global _init_glusterfssharedstorage %{_unitdir}/glusterfssharedstorage.service
 %else
 %global _init_enable()  /sbin/chkconfig --add %1 ;
 %global _init_disable() /sbin/chkconfig --del %1 ;
@@ -185,12 +186,11 @@ Summary:          Distributed File System
 Name:             glusterfs
 Version:          3.8.0
 Release:          0.1%{?prereltag:.%{prereltag}}%{?dist}
-#Vendor removed
+Vendor:           Fedora Project
 %else
 Name:             glusterfs
 Version:          3.8.4
-Release:          18.4%{?dist}
-ExclusiveArch:    x86_64 aarch64
+Release:          53%{?dist}
 %endif
 License:          GPLv2 or LGPLv3+
 Group:            System Environment/Base
@@ -208,6 +208,7 @@ Source0:          glusterfs-3.8.4.tar.gz
 
 BuildRoot:        %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
+Requires(pre):    shadow-utils
 %if ( 0%{?rhel} && 0%{?rhel} <= 5 )
 BuildRequires:    python-simplejson
 %endif
@@ -563,22 +564,335 @@ Patch0300: 0300-common-ha-setup-after-teardown-often-fails.patch
 Patch0301: 0301-rpc-clnt-remove-locks-while-notifying-CONNECT-DISCON.patch
 Patch0302: 0302-cluster-ec-Introduce-optimistic-changelog-in-EC.patch
 Patch0303: 0303-cluster-ec-Don-t-mark-dirty-on-entry-meta-ops-in-que.patch
-Patch0304: 0304-features-shard-Pass-the-correct-iatt-for-cache-inval.patch
-Patch0305: 0305-rpc-bump-up-conn-cleanup_gen-in-rpc_clnt_reconnect_c.patch
-Patch0306: 0306-glusterd-Fix-snapshot-failure-in-non-root-geo-rep-se.patch
-Patch0307: 0307-nfs-make-subdir-mounting-work-for-Solaris-10-clients.patch
-Patch0308: 0308-features-shard-Fix-vm-corruption-upon-fix-layout.patch
-Patch0309: 0309-features-shard-Initialize-local-fop-in-readv.patch
-Patch0310: 0310-glusterd-geo-rep-Fix-snapshot-create-in-geo-rep-setu.patch
-Patch0311: 0311-cluster-dht-rm-rf-fails-if-dir-has-stale-linkto-file.patch
-Patch0312: 0312-cluster-dht-Remove-redundant-logs-in-dht-rmdir.patch
-Patch0313: 0313-cluster-dht-Pass-the-req-dict-instead-of-NULL-in-dht.patch
-Patch0314: 0314-cluster-dht-Pass-the-correct-xdata-in-fremovexattr-f.patch
-Patch0315: 0315-cluster-dht-Fix-crash-in-dht-rmdir.patch
-Patch0316: 0316-Revert-nfs-make-subdir-mounting-work-for-Solaris-10-.patch
-Patch0317: 0317-libglusterfs-extract-some-functionality-to-functions.patch
-Patch0318: 0318-fuse-implement-oauto_unmount.patch
-Patch0319: 0319-cluster-dht-Fix-crash-in-dht_rmdir_cached_lookup_cbk.patch
+# Patch0304: 0304-Update-rfc.sh-to-rhgs-3.3.0.patch
+Patch0305: 0305-Snapshot-xml-xml-output-for-snapshot-clone.patch
+Patch0306: 0306-dht-replica.split-brain-status-attribute-value-is-no.patch
+Patch0307: 0307-geo-rep-Do-not-restart-workers-when-log-rsync-perfor.patch
+Patch0308: 0308-geo-rep-Fix-log-rsync-performance-config-issue.patch
+Patch0309: 0309-glusterd-Add-info-on-op-version-for-clients-in-vol-s.patch
+Patch0310: 0310-cli-geo-rep-Fix-geo-rep-status-detail.patch
+Patch0311: 0311-geo-rep-Handle-directory-sync-failure-as-hard-error.patch
+Patch0312: 0312-geo-rep-Separate-slave-mount-logs-for-each-connectio.patch
+Patch0313: 0313-gfapi-add-API-to-trigger-events-for-debugging-and-tr.patch
+Patch0314: 0314-dht-rebalance-Estimate-time-to-complete-rebalance.patch
+Patch0315: 0315-glusterd-add-a-cli-command-to-trigger-a-statedump-on.patch
+Patch0316: 0316-gfapi-create-statedump-when-glusterd-requests-it.patch
+Patch0317: 0317-glusterd-daemon-restart-logic-should-adhere-server-s.patch
+Patch0318: 0318-glusterd-cli-Get-global-options-through-volume-get-f.patch
+Patch0319: 0319-core-run-many-bricks-within-one-glusterfsd-process.patch
+Patch0320: 0320-libglusterfs-transport-io-threads-fix-256KB-stack-ab.patch
+Patch0321: 0321-glusterd-double-check-whether-brick-is-alive-for-sta.patch
+Patch0322: 0322-libglusterfs-make-memory-pools-more-thread-friendly.patch
+Patch0323: 0323-socket-retry-connect-immediately-if-it-fails.patch
+Patch0324: 0324-glusterd-double-check-brick-liveness-for-remove-bric.patch
+Patch0325: 0325-cluster-dht-Don-t-update-layout-in-rebalance_task_co.patch
+Patch0326: 0326-Fixes-quota-list-when-stale-gfid-exist-in-quota.conf.patch
+Patch0327: 0327-trash-fix-problem-with-trash-feature-under-multiplex.patch
+Patch0328: 0328-libglusterfs-fix-serious-leak-of-xlator_t-structures.patch
+Patch0329: 0329-glusterd-put-null-check-for-mod_dict-in-build_shd_gr.patch
+Patch0330: 0330-glusterd-set-default-GLUSTERD_QUORUM_RATIO_KEY-value.patch
+Patch0331: 0331-cli-add-integer-check-for-timeout-option.patch
+Patch0332: 0332-glusterd-keep-snapshot-bricks-separate-from-regular-.patch
+Patch0333: 0333-glusterd-Fix-for-error-mesage-while-detaching-peers.patch
+Patch0334: 0334-build-git-ignore-generated-executable-script-gf_atta.patch
+Patch0335: 0335-cluster-dht-Fix-error-assignment-in-dht_-xattr2-func.patch
+Patch0336: 0336-glusterd-take-conn-lock-around-operations-on-conn-re.patch
+Patch0337: 0337-glusterd-unref-brickinfo-object-on-volume-stop.patch
+Patch0338: 0338-snapshot-scheduler-Set-sebool-cron_system_cronjob_us.patch
+Patch0339: 0339-gfapi-OBS-build-fails-in-post-build-analysis.patch
+Patch0340: 0340-glusterd-add-portmap-details-in-glusterd-statedump.patch
+Patch0341: 0341-core-Clean-up-pmap-registry-up-correctly-on-volume-b.patch
+Patch0342: 0342-socket-Avoid-flooding-of-SSL-messages-in-case-of-fai.patch
+Patch0343: 0343-ganesha-glusterd-create-ganesha.conf-symlink-for-nod.patch
+Patch0344: 0344-geo-rep-Logging-improvements.patch
+Patch0345: 0345-snapshot-Fix-the-failure-to-recreate-clones-with-sam.patch
+Patch0346: 0346-cluster-ec-Healing-should-not-start-if-only-data-bri.patch
+Patch0347: 0347-common-ha-Use-UpdateExports-dbus-msg-for-refresh-con.patch
+Patch0348: 0348-rpc-log-more-about-socket-disconnects.patch
+Patch0349: 0349-rpc-avoid-logging-success-on-failure.patch
+Patch0350: 0350-glusterfsd-don-t-quit-in-client-on-connection-failur.patch
+Patch0351: 0351-glusterd-don-t-queue-attach-reqs-before-connecting.patch
+Patch0352: 0352-glusterfsd-libglusterfs-add-null-checks-during-attac.patch
+Patch0353: 0353-rpc-bump-up-conn-cleanup_gen-in-rpc_clnt_reconnect_c.patch
+Patch0354: 0354-geo-rep-Fix-ESTALE-EINVAL-issue-during-set_-xtime-st.patch
+Patch0355: 0355-readdir-ahead-Enhance-EOD-detection-logic.patch
+Patch0356: 0356-dht-At-places-needed-use-STACK_WIND_COOKIE.patch
+Patch0357: 0357-readdir-ahead-Perform-STACK_UNWIND-outside-of-mutex-.patch
+Patch0358: 0358-glusterd-Change-the-volfile-to-have-readdir-ahead-as.patch
+Patch0359: 0359-glusterd-rda-If-parallel-readdir-is-enabled-split-th.patch
+Patch0360: 0360-Readdir-ahead-Honor-readdir-optimise-option-of-dht.patch
+Patch0361: 0361-glusterd-readdir-ahead-Fix-backward-incompatibility.patch
+Patch0362: 0362-features-trash-Fix-bad-backport.patch
+Patch0363: 0363-glusterd-glusterd-is-crashed-at-the-time-of-stop-vol.patch
+Patch0364: 0364-protocol-fix-auth-allow-regression.patch
+Patch0365: 0365-glusterd-reset-pid-to-1-if-brick-is-not-online.patch
+Patch0366: 0366-glusterd-hold-off-volume-deletes-while-still-restart.patch
+Patch0367: 0367-io-stats-fix-translator-names.patch
+Patch0368: 0368-TIER-watermark-check-during-low-watermark-reset.patch
+Patch0369: 0369-cluster-afr-Undo-pending-xattrs-only-on-the-up-brick.patch
+Patch0370: 0370-reddir-ahead-Fix-EOD-propagation-problem.patch
+Patch0371: 0371-protocol-client-Initialize-the-list_head-before-usin.patch
+Patch0372: 0372-readdir-ahead-Remove-unnecessary-logging.patch
+Patch0373: 0373-dht-The-xattrs-sent-in-readdirp-should-be-sent-in-op.patch
+Patch0374: 0374-features-shard-Pass-the-correct-iatt-for-cache-inval.patch
+Patch0375: 0375-geo-rep-Fix-cherry-pick-issues.patch
+Patch0376: 0376-nfs-make-subdir-mounting-work-for-Solaris-10-clients.patch
+Patch0377: 0377-cluster-dht-Modify-local-loc.gfid-in-thread-safe-man.patch
+Patch0378: 0378-geo-rep-Retry-on-EBUSY.patch
+Patch0379: 0379-geo-rep-Fix-EBUSY-traceback.patch
+Patch0380: 0380-glusterd-fix-glusterd_wait_for_blockers-to-go-in-inf.patch
+Patch0381: 0381-dht-Add-missing-braces-in-dht_opendir.patch
+Patch0382: 0382-glusterd-Add-validation-for-options-rda-cache-limit-.patch
+Patch0383: 0383-dht-Add-readdir-ahead-in-rebalance-graph-if-parallel.patch
+Patch0384: 0384-glusterd-Fix-snapshot-failure-in-non-root-geo-rep-se.patch
+Patch0385: 0385-eventsapi-Fix-webhook-test-when-no-schema-specified-.patch
+Patch0386: 0386-features-bit-rot-stub-bring-in-optional-versioning.patch
+Patch0387: 0387-glusterd-Fix-build-failure.patch
+Patch0388: 0388-afr-don-t-do-a-post-op-on-a-brick-if-op-failed.patch
+Patch0389: 0389-cluster-ec-Add-Modify-description-for-eager-lock-opt.patch
+Patch0390: 0390-cluster-ec-Fixing-log-message.patch
+Patch0391: 0391-dht-rebalance-Increase-maximum-read-block-size-from-.patch
+Patch0392: 0392-Implement-negative-lookup-cache.patch
+Patch0393: 0393-libglusterfs-provide-standardized-atomic-operations.patch
+Patch0394: 0394-cluster-dht-Make-rebalance-honor-min-free-disk.patch
+Patch0395: 0395-cluster-dht-Skip-file-migration-if-the-subvol-that-m.patch
+Patch0396: 0396-glusterd-set-conn-reconnect-to-null-on-timer-cancell.patch
+Patch0397: 0397-geo-rep-filter-out-xtime-attribute-during-getxattr.patch
+Patch0398: 0398-glusterd-cluster.brick-multiplex-validation-is-missi.patch
+Patch0399: 0399-ganesha-allow-refresh-config-and-volume-export-unexp.patch
+Patch0400: 0400-glusterd-ganesha-During-volume-delete-remove-the-gan.patch
+Patch0401: 0401-ganesha-scripts-Remove-export-entries-from-ganesha.c.patch
+Patch0402: 0402-common-ha-cluster-names-must-be-15-characters-or-les.patch
+Patch0403: 0403-glusterd-ganesha-throw-proper-error-for-gluster-nfs-.patch
+Patch0404: 0404-glusterd-populate-volinfo-rebal.time_left.patch
+Patch0405: 0405-glusterd-parallel-readdir-Change-the-op-version-of-p.patch
+Patch0406: 0406-glusterd-geo-rep-Fix-snapshot-create-in-geo-rep-setu.patch
+Patch0407: 0407-cluster-dht-rm-rf-fails-if-dir-has-stale-linkto-file.patch
+Patch0408: 0408-cluster-dht-Remove-redundant-logs-in-dht-rmdir.patch
+Patch0409: 0409-glusterd-ganesha-update-cache-invalidation-properly-.patch
+Patch0410: 0410-glusterd-ganesha-add-proper-NULL-check-in-manage_exp.patch
+Patch0411: 0411-packaging-var-run-gluster-owner-gluster-gluster-0775.patch
+Patch0412: 0412-features-shard-Fix-vm-corruption-upon-fix-layout.patch
+Patch0413: 0413-features-shard-Initialize-local-fop-in-readv.patch
+Patch0414: 0414-cluster-dht-Use-int8-instead-of-string-to-pass-DHT_I.patch
+Patch0415: 0415-cluster-dht-Pass-the-req-dict-instead-of-NULL-in-dht.patch
+Patch0416: 0416-cluster-dht-Pass-the-correct-xdata-in-fremovexattr-f.patch
+Patch0417: 0417-Fixes-quota-aux-mount-failure.patch
+Patch0418: 0418-snapview-server-Refresh-the-snapshot-list-during-eac.patch
+Patch0419: 0419-dht-send-lookup-on-old-name-inside-rename-with-bname.patch
+Patch0420: 0420-cluster-dht-Fix-ret-check.patch
+Patch0421: 0421-glusterd-cleanup-pidfile-on-pmap-signout.patch
+Patch0422: 0422-glusterd-socketfile-pidfile-related-fixes-for-brick-.patch
+Patch0423: 0423-Tier-Watermark-check-for-hi-and-low-value-being-equa.patch
+Patch0424: 0424-rpc-fix-transport-add-remove-race-on-port-probing.patch
+Patch0425: 0425-libglusterfs-stop-special-casing-cache-size-in-size_.patch
+Patch0426: 0426-glusterd-ganesha-perform-removal-of-ganesha.conf-on-.patch
+Patch0427: 0427-features-shard-Set-size-in-inode-ctx-before-size-upd.patch
+Patch0428: 0428-Added-the-missing-FOPs-in-the-io-stats-xlator.patch
+Patch0429: 0429-glusterfsd-send-PARENT_UP-on-brick-attach.patch
+Patch0430: 0430-glusterd-Make-reset-brick-work-correctly-if-brick-mu.patch
+Patch0431: 0431-cluster-dht-rebalance-perf-enhancement.patch
+Patch0432: 0432-cluster-dht-Make-rebalance-throttle-option-tuned-by-.patch
+Patch0433: 0433-brick-mux-Detach-brick-on-posix-health-check-failure.patch
+Patch0434: 0434-core-make-the-per-glusterfs_ctx_t-timer-wheel-refcou.patch
+Patch0435: 0435-nl-cache-free-nlc_conf_t-in-fini.patch
+Patch0436: 0436-nl-cache-Fix-the-issue-in-refd_inode-counting-and-pr.patch
+Patch0437: 0437-afr-propagate-correct-errno-for-fop-failures-in-arbi.patch
+Patch0438: 0438-afr-send-the-correct-iatt-values-in-fsync-cbk.patch
+Patch0439: 0439-nfs-nlm-unref-rpc-client-after-nlm4svc_send_granted.patch
+Patch0440: 0440-nfs-nlm-ignore-notify-when-there-is-no-matching-rpc-.patch
+Patch0441: 0441-nfs-nlm-log-the-caller_name-if-nlm_client_t-can-be-f.patch
+Patch0442: 0442-nfs-nlm-free-the-nlm_client-upon-RPC_DISCONNECT.patch
+Patch0443: 0443-nfs-nlm-remove-lock-request-from-the-list-after-canc.patch
+Patch0444: 0444-build-Remove-throttle-related-files-from-make-fille.patch
+Patch0445: 0445-refcount-return-pointer-to-the-structure-instead-of-.patch
+Patch0446: 0446-refcount-typecast-function-for-calling-on-free.patch
+Patch0447: 0447-features-changelog-Add-xattr-as-special-type-in-chan.patch
+Patch0448: 0448-gfapi-fix-handling-of-dot-and-double-dot-in-path.patch
+Patch0449: 0449-tests-gfapi-Adding-testcase-to-check-handling-of-.-a.patch
+Patch0450: 0450-common-ha-adding-a-node-to-existing-cluster-failed-t.patch
+Patch0451: 0451-cluster-dht-Fix-crash-in-dht-rmdir.patch
+Patch0452: 0452-nl-cache-Remove-the-max-limit-for-nl-cache-limit-and.patch
+Patch0453: 0453-socket-Avoid-flooding-of-error-message-in-case-of-SS.patch
+Patch0454: 0454-cluster-dht-initialize-throttle-option-normal-to-sam.patch
+Patch0455: 0455-dht-rebalance-Crawler-performance-improvement.patch
+Patch0456: 0456-geo-rep-Improve-worker-log-messages.patch
+Patch0457: 0457-extras-Provide-group-set-for-gluster-block-workloads.patch
+Patch0458: 0458-cluster-dht-Rebalance-on-all-nodes-should-migrate-fi.patch
+Patch0459: 0459-cluster-afr-Return-the-list-of-node_uuids-for-the-su.patch
+Patch0460: 0460-cluster-ec-return-all-node-uuids-from-all-subvolumes.patch
+Patch0461: 0461-glusterd-Don-t-spawn-new-glusterfsds-on-node-reboot-.patch
+Patch0462: 0462-cluster-dht-Fix-crash-in-dht_selfheal_dir_setattr.patch
+Patch0463: 0463-cluster-dht-correct-space-check-for-rebalance.patch
+Patch0464: 0464-rda-glusterd-Change-the-max-of-rda-cache-limit-to-IN.patch
+Patch0465: 0465-nl-cache-In-case-of-nameless-operations-do-not-cache.patch
+Patch0466: 0466-glusterd-volume-profile-command-on-one-of-the-node-c.patch
+Patch0467: 0467-cluster-ec-Implement-FALLOCATE-FOP-for-EC.patch
+Patch0468: 0468-storage-posix-Execute-syscalls-in-xattrop-under-diff.patch
+Patch0469: 0469-storage-posix-Set-ret-value-correctly-before-exiting.patch
+Patch0470: 0470-storage-posix-Use-more-granular-mutex-locks-for-atom.patch
+Patch0471: 0471-storage-posix-Use-granular-mutex-locks-for-pgfid-upd.patch
+Patch0472: 0472-protocol-server-capture-offset-in-seek.patch
+Patch0473: 0473-glusterd-Eliminate-race-in-brick-compatibility-check.patch
+Patch0474: 0474-features-bitrot-Fix-glusterfsd-crash.patch
+Patch0475: 0475-libglusterfs-extract-some-functionality-to-functions.patch
+Patch0476: 0476-fuse-implement-oauto_unmount.patch
+Patch0477: 0477-cluster-dht-fix-on-demand-migration-files-from-clien.patch
+Patch0478: 0478-glusterd-do-not-load-io-threads-for-replica-volume-b.patch
+Patch0479: 0479-event-epoll-Add-back-socket-for-polling-of-events-im.patch
+Patch0480: 0480-features-shard-Handle-offset-in-appending-writes.patch
+Patch0481: 0481-glusterfsd-process-attach-and-detach-request-inside-.patch
+Patch0482: 0482-perf-ioc-Fix-race-causing-crash-when-accessing-freed.patch
+Patch0483: 0483-terfs-Not-able-to-mount-running-volume-after-enable-.patch
+Patch0484: 0484-afr-do-not-mention-split-brain-in-log-message-in-rea.patch
+Patch0485: 0485-afr-add-errno-to-afr_inode_refresh_done.patch
+Patch0486: 0486-posix-use-the-correct-op_errno.patch
+Patch0487: 0487-cli-add-all-option-in-gluster-v-get-cli-usage.patch
+Patch0488: 0488-glusterd-Fix-regression-wrt-add-brick-on-replica-cou.patch
+Patch0489: 0489-glusterd-fix-brick-start-race.patch
+Patch0490: 0490-glusterd-fix-glusterd-crash-from-glusterd_op_ac_rcvd.patch
+Patch0491: 0491-cluster-ec-Update-xattr-and-heal-size-properly.patch
+Patch0492: 0492-glusterfsd-Sometime-brick-process-is-crashed-after-e.patch
+Patch0493: 0493-nl-cache-Remove-null-check-validation-for-frame-loca.patch
+Patch0494: 0494-common-ha-enable-pacemaker-at-end-of-setup.patch
+Patch0495: 0495-glusterfsd-Deletion-of-brick-dir-throw-emerg-msgs-af.patch
+Patch0496: 0496-tools-glusterfind-add-field-separator-option.patch
+Patch0497: 0497-tools-glusterfind-add-end-time-option.patch
+Patch0498: 0498-geo-rep-Fix-ConfigInterface-Template-issue.patch
+Patch0499: 0499-geo-rep-Fix-string-format-issue-caused-due-to-17489.patch
+Patch0500: 0500-socket-reconfigure-reconfigure-should-be-done-on-new.patch
+Patch0501: 0501-gfapi-change-root-lookup-from-nameless-to-named-look.patch
+Patch0502: 0502-upcall-Update-the-access-time-in-missing-cases.patch
+Patch0503: 0503-readdir-ahead-Fix-duplicate-listing-and-cache-size-c.patch
+Patch0504: 0504-nl-cache-add-group-volume-set-option-for-ease-of-use.patch
+Patch0505: 0505-nl-cache-Fix-a-possible-crash-and-stale-cache.patch
+Patch0506: 0506-cluster-dht-Include-dirs-in-rebalance-estimates.patch
+Patch0507: 0507-protocol-server-make-listen-backlog-value-as-configu.patch
+Patch0508: 0508-glusterd-log-stale-rpc-disconnects-occasionally.patch
+Patch0509: 0509-posix-acl-Whitelist-virtual-ACL-xattrs.patch
+Patch0510: 0510-common-ha-Fix-an-incorrect-syntax-during-setup.patch
+Patch0511: 0511-op-version-Change-max-op-version-to-GD_OP_VERSION_3_.patch
+Patch0512: 0512-glusterd-fix-crash-on-statedump-when-no-volumes-are-.patch
+Patch0513: 0513-common-ha-surviving-ganesha.nfsd-not-put-in-grace-on.patch
+Patch0514: 0514-cluster-ec-lk-shouldn-t-be-a-transaction.patch
+Patch0515: 0515-index-Do-not-proceed-with-init-if-brick-is-not-mount.patch
+Patch0516: 0516-posix-Revert-modifying-op_errno-in-__posix_fd_ctx_ge.patch
+Patch0517: 0517-geo-rep-Fix-worker-stuck-in-loop.patch
+Patch0518: 0518-feature-bitrot-Fix-ondemand-scrub.patch
+Patch0519: 0519-cluster-dht-Fix-dict_leak-in-migration-check-tasks.patch
+Patch0520: 0520-cluster-afr-Implement-quorum-for-lk-fop.patch
+Patch0521: 0521-tools-glusterfind-initialize-variable-end.patch
+Patch0522: 0522-gfapi-Resolve-.-and-.-only-for-named-lookups.patch
+Patch0523: 0523-scripts-shared_storage-systemd-helper-scripts-to-mou.patch
+Patch0524: 0524-feature-changelog-Fix-buffer-overflow-crash.patch
+Patch0525: 0525-build-exclude-glusterfssharedstorage.service-and-mou.patch
+Patch0526: 0526-cluster-dht-Additional-checks-for-rebalance-estimate.patch
+Patch0527: 0527-dht-hardlink-Remove-stale-linkto-file-incase-of-fail.patch
+Patch0528: 0528-common-ha-enable-and-disable-selinux-ganesha_use_fus.patch
+Patch0529: 0529-cluster-dht-rebalance-gets-file-count-periodically.patch
+Patch0530: 0530-build-remove-ganesha-dependency-on-selinux-policy.patch
+Patch0531: 0531-glusterd-brick-process-fails-to-restart-after-gluste.patch
+Patch0532: 0532-ec-Increase-notification-in-all-the-cases.patch
+Patch0533: 0533-glusterd-mark-brickinfo-to-started-on-successful-att.patch
+Patch0534: 0534-features-shard-Remove-ctx-from-LRU-in-shard_forget.patch
+Patch0535: 0535-cluster-afr-Returning-single-and-list-of-node-uuids-.patch
+Patch0536: 0536-libglusterfs-Fix-crash-in-glusterd-while-peer-probin.patch
+Patch0537: 0537-cluster-ec-Node-uuid-xattr-support-update-for-EC.patch
+Patch0538: 0538-cluster-rebalance-Use-GF_XATTR_LIST_NODE_UUIDS_KEY-t.patch
+Patch0539: 0539-tools-glusterfind-unquote-DELETE-path-before-further.patch
+Patch0540: 0540-cluster-dht-Fix-crash-in-dht_rename_lock_cbk.patch
+Patch0541: 0541-build-make-gf_attach-available-in-glusterfs-server.patch
+Patch0542: 0542-cli-xml-fix-return-handling.patch
+Patch0543: 0543-cluster-ec-Don-t-try-to-heal-when-no-sink-is-UP.patch
+Patch0544: 0544-geo-rep-Fix-entry-failure-because-parent-dir-doesn-t.patch
+Patch0545: 0545-groups-don-t-allocate-auxiliary-gid-list-on-stack.patch
+Patch0546: 0546-nfs-make-nfs3_call_state_t-refcounted.patch
+Patch0547: 0547-nfs-nlm-unref-fds-in-nlm_client_free.patch
+Patch0548: 0548-nfs-nlm-handle-reconnect-for-non-NLM4_LOCK-requests.patch
+Patch0549: 0549-nfs-nlm-use-refcounting-for-nfs3_call_state_t.patch
+Patch0550: 0550-nfs-nlm-keep-track-of-the-call-state-and-frame-for-n.patch
+Patch0551: 0551-nfs-add-permission-checking-for-mounting-over-WebNFS.patch
+Patch0552: 0552-glusterd-Introduce-option-to-limit-no.-of-muxed-bric.patch
+Patch0553: 0553-glusterd-Revert-op-version-for-cluster.max-brick-per.patch
+Patch0554: 0554-svs-implement-CHILD-UP-notify-in-snapview-server.patch
+Patch0555: 0555-svc-send-revalidate-lookup-on-special-dir.patch
+Patch0556: 0556-uss-svc-fix-double-free-on-xdata-dictionary.patch
+Patch0557: 0557-mgtm-core-use-sha-hash-function-for-volfile-check.patch
+Patch0558: 0558-cluster-dht-Use-size-to-calculate-estimates.patch
+Patch0559: 0559-cluster-dht-Check-if-fd-is-opened-on-dst-subvol.patch
+Patch0560: 0560-cluster-dht-Fix-fd-check-race.patch
+Patch0561: 0561-extras-Enable-stat-prefetch-in-virt-profile.patch
+Patch0562: 0562-cluster-dht-Clear-clean_dst-flag-on-target-change.patch
+Patch0563: 0563-posix-brick-process-crash-after-stop-the-volume-whil.patch
+Patch0564: 0564-cluster-ec-Non-disruptive-upgrade-on-EC-volume-fails.patch
+Patch0565: 0565-cluster-rebalance-Fix-hardlink-migration-failures.patch
+Patch0566: 0566-systemd-glusterfssharedstorage-remove-dependency-for.patch
+Patch0567: 0567-geo-rep-Fix-worker-crash-during-RMDIR.patch
+Patch0568: 0568-glusterd-Add-description-field-to-global-options-for.patch
+Patch0569: 0569-glusterd-Set-default-value-for-cluster.max-bricks-pe.patch
+Patch0570: 0570-glusterd-fix-brick-start-race.patch
+Patch0571: 0571-cluster-dht-Fixed-crash-in-dht_rmdir_is_subvol_empty.patch
+Patch0572: 0572-cluster-dht-Correct-iterator-for-decommissioned-bric.patch
+Patch0573: 0573-cluster-dht-Update-size-processed-for-non-migrated-f.patch
+Patch0574: 0574-cluster-dht-Fix-negative-rebalance-estimates.patch
+Patch0575: 0575-performance-io-cache-update-inode-contexts-of-each-e.patch
+Patch0576: 0576-cluster-dht-change-log-level-to-debug-for-thread-act.patch
+Patch0577: 0577-changetimerecorder-Brick-process-crashed-at-ctr-xlat.patch
+Patch0578: 0578-geo-rep-Fix-syncing-of-self-healed-hardlinks.patch
+Patch0579: 0579-geo-rep-Fix-worker-crash-during-rmdir.patch
+Patch0580: 0580-ec-cluster-Update-failure-of-fop-on-a-brick-properly.patch
+Patch0581: 0581-cluster-dht-rebalance-min-free-disk-fix.patch
+Patch0582: 0582-cluster-dht-Handle-wrong-rebalance-status-reporting.patch
+Patch0583: 0583-libglusterfs-the-global_xlator-should-have-valid-cbk.patch
+Patch0584: 0584-nfs-use-as-subdir-for-volume-mounts.patch
+Patch0585: 0585-extras-Disable-remote-dio-in-gluster-block-profile.patch
+Patch0586: 0586-group-gluster-block-Set-default-shard-block-size-to-.patch
+Patch0587: 0587-extras-Turn-eager-lock-off-for-gluster-block.patch
+Patch0588: 0588-common-ha-enable-and-disable-selinux-gluster_use_exe.patch
+Patch0589: 0589-libglusterfs-add-mem_pools_fini.patch
+Patch0590: 0590-gfapi-add-mem_pools_init-and-mem_pools_fini-calls.patch
+Patch0591: 0591-gfapi-libglusterfs-fix-mem_pools_fini-without-mem_po.patch
+Patch0592: 0592-nfs-improve-error-handling-for-WebNFS-mount-permissi.patch
+Patch0593: 0593-packaging-var-lib-glusterd-options-should-be-config-.patch
+Patch0594: 0594-cluster-dht-Check-for-open-fd-only-on-EBADF.patch
+Patch0595: 0595-afr-Prevent-null-gfids-in-self-heal-entry-re-creatio.patch
+Patch0596: 0596-posix-add-null-gfid-checks.patch
+Patch0597: 0597-nfs-add-NULL-check-for-call-state-in-nfs3_call_state.patch
+Patch0598: 0598-cluster-dht-EBADF-handling-for-fremovexattr-and-fset.patch
+Patch0599: 0599-gfapi-Duplicate-the-buffer-sent-in-setxattr-calls.patch
+Patch0600: 0600-glusterd-Block-brick-attach-request-till-the-brick-s.patch
+Patch0601: 0601-cli-Add-message-for-user-before-modifying-brick-mult.patch
+Patch0602: 0602-glusterd-Gluster-should-keep-PID-file-in-correct-loc.patch
+Patch0603: 0603-uss-svc-Send-the-first-lookup-to-the-normal-graph.patch
+Patch0604: 0604-api-memory-leak-in-glfs_h_acl_get-missing-dict-unref.patch
+Patch0605: 0605-glusterd-disable-rpc_clnt_t-after-relalance-process-.patch
+Patch0606: 0606-gluster-block-strict-o-direct-should-be-on.patch
+# Patch0607: 0607-Update-rfc.sh-to-rhgs-3.3.1.patch
+Patch0608: 0608-features-shard-Increment-counts-in-locks.patch
+Patch0609: 0609-glusterd-highlight-arbiter-brick-in-get-state.patch
+Patch0610: 0610-glusterd-add-rebal-estimates-time-in-get-state.patch
+Patch0611: 0611-features-shard-Return-aggregated-size-in-stbuf-of-LI.patch
+Patch0612: 0612-glusterd-Add-client-details-to-get-state-output.patch
+Patch0613: 0613-glusterd-Add-brick-capacity-details-to-get-state-CLI.patch
+Patch0614: 0614-glusterd-Add-option-to-get-all-volume-options-throug.patch
+Patch0615: 0615-io-stats-use-gf_atomic_t-instead-of-partial-atomic-v.patch
+Patch0616: 0616-glusterd-Add-geo-replication-session-details-to-get-.patch
+Patch0617: 0617-features-shard-Change-default-shard-block-size-to-64.patch
+Patch0618: 0618-events-Add-brick-list-in-EVENT_VOLUME_CREATE.patch
+Patch0619: 0619-features-locks-Fix-leak-of-posix_lock_t-s-client_uid.patch
+Patch0620: 0620-features-locks-Maintain-separation-of-lock-client_pi.patch
+Patch0621: 0621-glusterfsd-allow-subdir-mount.patch
+Patch0622: 0622-mount-fuse-Include-sub-directory-in-source-argument-.patch
+Patch0623: 0623-mount.glusterfs-fix-the-syntax-error.patch
+Patch0624: 0624-build-launch-glusterd-upgrade-after-all-new-bits-are.patch
+Patch0625: 0625-mount-fuse-Fix-parsing-of-vol_id-for-snapshot-volume.patch
+Patch0626: 0626-protocol-auth-use-the-proper-validation-method.patch
+Patch0627: 0627-protocol-server-fix-the-comparision-logic-in-case-of.patch
+Patch0628: 0628-protocol-client-handle-the-subdir-handshake-properly.patch
+Patch0629: 0629-fuse-fix-the-read-only-mount-flag-issue.patch
+Patch0630: 0630-glusterd-delete-source-brick-only-once-in-reset-bric.patch
+Patch0631: 0631-glusterd-persist-brickinfo-s-port-change-into-gluste.patch
+Patch0632: 0632-build-remove-pretrans-script-for-python-gluster.patch
 
 %description
 GlusterFS is a distributed file-system capable of scaling to several
@@ -717,11 +1031,21 @@ Summary:          NFS-Ganesha configuration
 Group:            Applications/File
 
 Requires:         %{name}-server%{?_isa} = %{version}-%{release}
-Requires:         nfs-ganesha-gluster, pcs, dbus
+Requires:         nfs-ganesha-gluster >= 2.4.0
+Requires:         pcs, dbus
 %if ( 0%{?rhel} && 0%{?rhel} == 6 )
 Requires:         cman, pacemaker, corosync
 %endif
-%if ( 0%{?fedora} ) || ( 0%{?rhel} && 0%{?rhel} > 5 )
+%if ( ( 0%{?fedora} && 0%{?fedora} > 25 ) || ( 0%{?rhel} && 0%{?rhel} > 6 ) )
+%if ( 0%{?rhel} )
+Requires(post):   policycoreutils-python
+Requires(postun): policycoreutils-python
+%else
+Requires(post):   policycoreutils-python-utils
+Requires(postun): policycoreutils-python-utils
+%endif
+%endif
+%if ( ( 0%{?fedora} ) || ( 0%{?rhel} && 0%{?rhel} > 5 ) )
 # we need portblock resource-agent in 3.9.5 and later.
 Requires:         resource-agents >= 3.9.5
 Requires:         net-tools
@@ -981,13 +1305,34 @@ do
             fi
         done
     fi
+
+    SOURCE_FILES=( $(egrep '^\-\-\- a/' $p | cut -f 2- -d '/') )
+    DEST_FILES=( $(egrep '^\+\+\+ b/' $p | cut -f 2- -d '/') )
+    EXCLUDE_DOCS=()
+    for idx in ${!SOURCE_FILES[@]}; do
+        # skip the doc 
+        source_file=${SOURCE_FILES[$idx]}
+        dest_file=${DEST_FILES[$idx]}
+        if [[ "$dest_file" =~ ^doc/.+ ]]; then
+            if [ "$source_file" != "dev/null" ] && [ ! -f "$dest_file" ]; then
+                # if patch is being applied to a doc file and if the doc file
+                # hasn't been added so far then we need to exclude it
+                EXCLUDE_DOCS=( ${EXCLUDE_DOCS[*]} "$dest_file" )
+            fi
+        fi
+    done
+    EXCLUDE_DOCS_OPT=""
+    for doc in ${EXCLUDE_DOCS}; do
+        EXCLUDE_DOCS_OPT="--exclude=$doc $EXCLUDE_DOCS_OPT"
+    done
     # apply the patch with 'git apply'
     git apply -p1 --exclude=rfc.sh \
                   --exclude=.gitignore \
                   --exclude=MAINTAINERS \
                   --exclude=extras/checkpatch.pl \
                   --exclude=build-aux/checkpatch.pl \
-                  --exclude=tests \
+                  --exclude='tests/*' \
+                  ${EXCLUDE_DOCS_OPT} \
                   $p
 done
 
@@ -1182,6 +1527,14 @@ exit 0
 %endif
 
 %if ( 0%{?_build_server} )
+%if ( ( 0%{?fedora} && 0%{?fedora} > 25 ) || ( 0%{?rhel} && 0%{?rhel} > 6 ) )
+%post ganesha
+semanage boolean -m ganesha_use_fusefs --on
+exit 0
+%endif
+%endif
+
+%if ( 0%{?_build_server} )
 %if ( 0%{!?_without_georeplication:1} )
 %post geo-replication
 if [ $1 -ge 1 ]; then
@@ -1248,28 +1601,16 @@ if $(systemctl is-active firewalld 1>/dev/null 2>&1); then
 fi
 %endif
 
-pidof -c -o %PPID -x glusterd &> /dev/null
-if [ $? -eq 0 ]; then
-    kill -9 `pgrep -f gsyncd.py` &> /dev/null
-
-    killall --wait glusterd &> /dev/null
-    glusterd --xlator-option *.upgrade=on -N
-
-    #Cleaning leftover glusterd socket file which is created by glusterd in
-    #rpm_script_t context.
-    rm -rf /var/run/glusterd.socket
-
-    # glusterd _was_ running, we killed it, it exited after *.upgrade=on,
-    # so start it again
-    %_init_start glusterd
-else
-    glusterd --xlator-option *.upgrade=on -N
-
-    #Cleaning leftover glusterd socket file which is created by glusterd in
-    #rpm_script_t context.
-    rm -rf /var/run/glusterd.socket
-fi
 %endif
+
+##-----------------------------------------------------------------------------
+## All %%pre should be placed here and keep them sorted
+##
+%pre
+getent group gluster > /dev/null || groupadd -r gluster
+getent passwd gluster > /dev/null || useradd -r -g gluster -d /var/run/gluster -s /sbin/nologin -c "GlusterFS daemons" gluster
+exit 0
+
 
 ##-----------------------------------------------------------------------------
 ## All %%preun should be placed here and keep them sorted
@@ -1320,6 +1661,14 @@ fi
 
 %postun api
 /sbin/ldconfig
+
+%if ( 0%{?_build_server} )
+%if ( ( 0%{?fedora} && 0%{?fedora} > 25 ) || ( 0%{?rhel} && 0%{?rhel} > 6 ) )
+%postun ganesha
+semanage boolean -m ganesha_use_fusefs --off
+exit 0
+%endif
+%endif
 
 %postun libs
 /sbin/ldconfig
@@ -1379,6 +1728,7 @@ exit 0
 %exclude %{_datadir}/glusterfs/scripts/eventsdash.py*
 %if ( 0%{?_with_systemd:1} )
 %exclude %{_unitdir}/glustereventsd.service
+%exclude %_init_glusterfssharedstorage
 %else
 %exclude %{_sysconfdir}/init.d/glustereventsd
 %endif
@@ -1392,6 +1742,8 @@ exit 0
 %exclude %{_sysconfdir}/glusterfs/gluster-rsyslog-7.2.conf
 %exclude %{_sysconfdir}/glusterfs/group-virt.example
 %exclude %{_sysconfdir}/glusterfs/group-metadata-cache
+%exclude %{_sysconfdir}/glusterfs/group-nl-cache
+%exclude %{_sysconfdir}/glusterfs/group-gluster-block
 %exclude %{_sysconfdir}/glusterfs/logger.conf.example
 %exclude %_init_glusterd
 %exclude %{_sysconfdir}/sysconfig/glusterd
@@ -1423,8 +1775,12 @@ exit 0
 %exclude %{_sbindir}/gcron.py
 %exclude %{_sbindir}/glfsheal
 %exclude %{_sbindir}/glusterd
+%exclude %{_sbindir}/gf_attach
 %exclude %{_sbindir}/snap_scheduler.py
 %exclude %{_datadir}/glusterfs/scripts/stop-all-gluster-processes.sh
+%if ( 0%{?_with_systemd:1} )
+%exclude %{_libexecdir}/glusterfs/mount-shared-storage.sh
+%endif
 %exclude %{_sbindir}/conf.py*
 %if 0%{?_tmpfilesdir:1}
 %exclude %{_tmpfilesdir}/gluster.conf
@@ -1476,8 +1832,9 @@ exit 0
 %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/performance/readdir-ahead.so
 %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/performance/stat-prefetch.so
 %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/performance/write-behind.so
+%{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/performance/nl-cache.so
 %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/system/posix-acl.so
-%dir %{_localstatedir}/run/gluster
+%dir %attr(0775,gluster,gluster) %{_localstatedir}/run/gluster
 %if 0%{?_tmpfilesdir:1}
 %{_tmpfilesdir}/gluster.conf
 %endif
@@ -1664,10 +2021,14 @@ exit 0
 %if ( 0%{_for_fedora_koji_builds} )
 %_init_glusterfsd
 %endif
+%if ( 0%{?_with_systemd:1} )
+%_init_glusterfssharedstorage
+%endif
 
 # binaries
 %{_sbindir}/glusterd
 %{_sbindir}/glfsheal
+%{_sbindir}/gf_attach
 # {_sbindir}/glusterfsd is the actual binary, but glusterfs (client) is a
 # symlink. The binary itself (and symlink) are part of the glusterfs-fuse
 # package, because glusterfs-server depends on that anyway.
@@ -1708,6 +2069,8 @@ exit 0
        %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/groups
             %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/virt
             %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/metadata-cache
+            %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/nl-cache
+            %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/gluster-block
        %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/glusterfind
        %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/glusterfind/.keys
 %ghost %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/glustershd
@@ -1753,7 +2116,7 @@ exit 0
 %ghost      %attr(0600,-,-) %{_sharedstatedir}/glusterd/nfs/nfs-server.vol
 %ghost %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/nfs/run
 %ghost      %attr(0600,-,-) %{_sharedstatedir}/glusterd/nfs/run/nfs.pid
-%ghost      %attr(0600,-,-) %{_sharedstatedir}/glusterd/options
+%config(noreplace) %ghost      %attr(0600,-,-) %{_sharedstatedir}/glusterd/options
 %ghost %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/peers
 %ghost %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/quotad
 %ghost %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/scrub
@@ -1763,6 +2126,9 @@ exit 0
 
 # Extra utility script
 %{_datadir}/glusterfs/scripts/stop-all-gluster-processes.sh
+%if ( 0%{?_with_systemd:1} )
+%{_libexecdir}/glusterfs/mount-shared-storage.sh
+%endif
 
 # Incrementalapi
 %{_libexecdir}/glusterfs/glusterfind
@@ -2225,48 +2591,6 @@ end
 
 
 
-%pretrans -n python-gluster -p <lua>
-if not posix.access("/bin/bash", "x") then
-    -- initial installation, no shell, no running glusterfsd
-    return 0
-end
-
--- TODO: move this completely to a lua script
--- For now, we write a temporary bash script and execute that.
-
-script = [[#!/bin/sh
-pidof -c -o %PPID -x glusterfsd &>/dev/null
-
-if [ $? -eq 0 ]; then
-   pushd . > /dev/null 2>&1
-   for volume in /var/lib/glusterd/vols/*; do cd $volume;
-       vol_type=`grep '^type=' info | awk -F'=' '{print $2}'`
-       volume_started=`grep '^status=' info | awk -F'=' '{print $2}'`
-       if [ $vol_type -eq 0 ] && [ $volume_started -eq 1 ] ; then
-          exit 1;
-       fi
-   done
-
-   popd > /dev/null 2>&1
-   exit 1;
-fi
-]]
-
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
-if not (ok == 0) then
-   error("Detected running glusterfs processes", ok)
-end
-
-
-
 %if ( 0%{!?_without_rdma:1} )
 %pretrans rdma -p <lua>
 if not posix.access("/bin/bash", "x") then
@@ -2394,25 +2718,163 @@ os.remove(tmpname)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
+
+%posttrans server
+pidof -c -o %PPID -x glusterd &> /dev/null
+if [ $? -eq 0 ]; then
+    kill -9 `pgrep -f gsyncd.py` &> /dev/null
+
+    killall --wait -SIGTERM glusterd &> /dev/null
+
+    if [ "$?" != "0" ]; then
+        echo "killall failed while killing glusterd"
+    fi
+
+    glusterd --xlator-option *.upgrade=on -N
+
+    #Cleaning leftover glusterd socket file which is created by glusterd in
+    #rpm_script_t context.
+    rm -rf /var/run/glusterd.socket
+
+    # glusterd _was_ running, we killed it, it exited after *.upgrade=on,
+    # so start it again
+    %_init_start glusterd
+else
+    glusterd --xlator-option *.upgrade=on -N
+
+    #Cleaning leftover glusterd socket file which is created by glusterd in
+    #rpm_script_t context.
+    rm -rf /var/run/glusterd.socket
+fi
+
 %endif
 
 %changelog
-* Mon Jul 31 2017 CentOS Sources <bugs@centos.org> - 3.8.4-18.4.el7.centos
-- remove vendor and/or packager lines
+* Fri Dec 01 2017 Yaakov Selkowitz <yselkowi@redhat.com> - 3.8.4-53
+- Rebuilt for multi-arch enablement bz#1493586
 
-* Tue May 30 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-18.4
-- fixes bugs bz#1456696
+* Wed Nov 08 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-52
+- fixes bugs bz#1257520
 
-* Mon May 29 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-18.3
-- fixes bugs bz#1456420
+* Tue Oct 31 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-51
+- fixes bugs bz#1491756 bz#1503413 bz#1505433 bz#1505473 bz#1507172
 
-* Thu May 18 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-18.2
-- fixes bugs bz#1439731 bz#1439753 bz#1440162 bz#1445591 bz#1445593 
-  bz#1447186 bz#1451200 bz#1451673
+* Mon Oct 16 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-50
+- fixes bugs bz#1500720 bz#1500816
 
-* Tue May 09 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-18.1
-- fixes bugs bz#1439731 bz#1439753 bz#1440162 bz#1445591 bz#1445593 
-  bz#1445594 bz#1447186
+* Wed Oct 11 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-49
+- fixes bugs bz#1499251
+
+* Thu Oct 05 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-48
+- fixes bugs bz#1498862
+
+* Thu Oct 05 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-47
+- fixes bugs bz#1017362
+
+* Wed Sep 27 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-46
+- fixes bugs bz#1411338 bz#1468969 bz#1492077
+
+* Wed Sep 06 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-45
+- fixes bugs bz#1475326 bz#1475331 bz#1475333 bz#1475334 bz#1475721 
+  bz#1482994 bz#1486115 bz#1488018 bz#1488020 bz#1488860
+
+* Thu Aug 24 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-42
+- fixes bugs bz#1483956
+
+* Wed Aug 16 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-41
+- fixes bugs bz#1478716 bz#1481392
+
+* Fri Aug 11 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-40
+- fixes bugs bz#1480423
+
+* Wed Aug 09 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-39
+- fixes bugs bz#1457713 bz#1474178 bz#1475136 bz#1476871 bz#1477024 bz#1479710
+
+* Fri Aug 04 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-38
+- fixes bugs bz#1466144 bz#1476867 bz#1477668 bz#1478136
+
+* Thu Aug 03 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-37
+- fixes bugs bz#1472129 bz#1472273 bz#1472764 bz#1472773 bz#1474380 
+  bz#1474812 bz#1476556
+
+* Thu Jul 27 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-36
+- fixes bugs bz#1454602 bz#1460936 bz#1471918 bz#1473229 bz#1473259 
+  bz#1473327 bz#1474284
+
+* Thu Jul 20 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-35
+- fixes bugs bz#1444790 bz#1472289 bz#1472604
+
+* Mon Jul 17 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-34
+- fixes bugs bz#1335090 bz#1460936 bz#1463907 bz#1465289 bz#1468484 
+  bz#1468514 bz#1469041 bz#1469971
+
+* Mon Jul 10 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-33
+- fixes bugs bz#1191480 bz#1411344 bz#1451224 bz#1452513 bz#1457936 
+  bz#1464336 bz#1466321 bz#1467621 bz#1467807 bz#1468186 bz#1468950
+
+* Fri Jun 30 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-32
+- fixes bugs bz#1462693 bz#1463108 bz#1463221 bz#1464453 bz#1465011 
+  bz#1465638 bz#1466608
+
+* Fri Jun 23 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-31
+- fixes bugs bz#1461098
+
+* Fri Jun 23 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-30
+- fixes bugs bz#1452083 bz#1454602 bz#1457731
+
+* Wed Jun 21 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-29
+- fixes bugs bz#1335090 bz#1441055 bz#1444515 bz#1453145 bz#1454596 
+  bz#1454689 bz#1455022 bz#1457179 bz#1457183 bz#1461649 bz#1462066 bz#1462687 
+  bz#1462753 bz#1462773 bz#1463104
+
+* Wed Jun 14 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-28
+- fixes bugs bz#1427159 bz#1437960 bz#1441055 bz#1448386 bz#1450080 
+  bz#1450722 bz#1450830 bz#1451602 bz#1451756 bz#1452205 bz#1453145 bz#1454602 
+  bz#1458569 bz#1458585 bz#1459400 bz#1459756 bz#1459900 bz#1459972 bz#1460098
+
+* Mon Jun 05 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-27
+- fixes bugs bz#1420796 bz#1424680 bz#1428936 bz#1435357 bz#1448833 
+  bz#1451280 bz#1451598 bz#1454313 bz#1454689 bz#1456402
+
+* Sat May 27 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-26
+- fixes bugs bz#1315781 bz#1381142 bz#1415178 bz#1426952 bz#1427958 
+  bz#1435587 bz#1438245 bz#1441280 bz#1441783 bz#1443843 bz#1443941 bz#1443980 
+  bz#1447559 bz#1447959 bz#1449226 bz#1449593 bz#1449684 bz#1450330 bz#1450336 
+  bz#1450341 bz#1450806 bz#1450889 bz#1450904 bz#1451086 bz#1452205 bz#1452528 
+  bz#1453049 bz#1454558
+
+* Wed May 10 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-25
+- fixes bugs bz#1165648 bz#1297743 bz#1400816 bz#1411352 bz#1414758 
+  bz#1434653 bz#1442535 bz#1443972 bz#1443990 bz#1445195 bz#1445570
+  bz#1446165 bz#1446645 bz#1447929
+
+* Wed Apr 26 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-24
+- fixes bugs bz#1327045 bz#1360317 bz#1380598 bz#1395989 bz#1416024 
+  bz#1419816 bz#1426326 bz#1426523 bz#1427452 bz#1441992 bz#1443123
+  bz#1443950
+
+* Thu Apr 20 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-23
+- fixes bugs bz#1298258 bz#1372283 bz#1394118 bz#1415038 bz#1427096 
+  bz#1427099 bz#1427870 bz#1435592 bz#1435656 bz#1438245 bz#1438972
+  bz#1441942 bz#1441946 bz#1442026 bz#1442943
+
+* Mon Apr 10 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-22
+- fixes bugs bz#1427096 bz#1438706 bz#1439708
+
+* Wed Apr 05 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-21
+- fixes bugs bz#1315583 bz#1437332 bz#1437773 bz#1437957 bz#1438051 
+  bz#1438052 bz#1438378
+
+* Fri Mar 31 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-20
+- fixes bugs bz#1437782
+
+* Thu Mar 30 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-19
+- first build for RHGS 3.3.0 with following cherry picks
+- fixes bugs bz#843838 bz#1167252 bz#1247056 bz#1260779 bz#1309209 bz#1323928 
+  bz#1326183 bz#1351185 bz#1359613 bz#1370027 bz#1378085 bz#1380598 bz#1381158 
+  bz#1381825 bz#1383979 bz#1387328 bz#1396010 bz#1400816 bz#1409474 bz#1412930 
+  bz#1414750 bz#1417815 bz#1418227 bz#1425684 bz#1425690 bz#1425695 bz#1425697 
+  bz#1426034 bz#1426950 bz#1427096 bz#1433276 bz#1433751
 
 * Wed Mar 08 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-18
 - fixes bugs bz#1408655

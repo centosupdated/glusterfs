@@ -1,0 +1,98 @@
+From b0c1f0ac02190dc2fbacd174ceab554e639fcda5 Mon Sep 17 00:00:00 2001
+From: Ravishankar N <ravishankar@redhat.com>
+Date: Mon, 29 May 2017 21:38:14 +0530
+Subject: [PATCH 486/486] posix: use the correct op_errno
+
+Backport of : https://review.gluster.org/17414
+
+Problem:
+If readdir/fstat was performed on a directory that was removed,
+posix_fd_ctx_get() fails with ENOENT but we incorrectly use the ret
+value (-1 in this case) as op_errno, logging "Operation not permitted"
+messages in the brick logs. Also in case of fstat, the -1 op_errno was
+also propagated to the client via stack unwind, causing the message to
+appear in protocol/client logs as well.
+
+Fix:
+Use the right op_errno in readdir, fstat and writev. Also, if
+posix_fd_ctx_get() failed with ENOENT, convert it into EBADF because
+ENOENT is not a valid error for an fd operation.
+
+Change-Id: I69d34dc5dbb76db38ad432968bbd4e5726aeb6d7
+BUG: 1454689
+Signed-off-by: Ravishankar N <ravishankar@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/108107
+---
+ xlators/storage/posix/src/posix-helpers.c | 18 +++++++++++++-----
+ xlators/storage/posix/src/posix.c         |  4 +---
+ 2 files changed, 14 insertions(+), 8 deletions(-)
+
+diff --git a/xlators/storage/posix/src/posix-helpers.c b/xlators/storage/posix/src/posix-helpers.c
+index 30f09ac..411d0ba 100644
+--- a/xlators/storage/posix/src/posix-helpers.c
++++ b/xlators/storage/posix/src/posix-helpers.c
+@@ -1697,7 +1697,13 @@ __posix_fd_ctx_get (fd_t *fd, xlator_t *this, struct posix_fd **pfd_p,
+         if (fd->inode->ia_type == IA_IFDIR) {
+                 dir = sys_opendir (real_path);
+                 if (!dir) {
+-                        op_errno = errno;
++                        (errno == ENOENT) ? (op_errno = EBADF) :
++                                            (op_errno = errno);
++                        gf_msg (this->name, GF_LOG_ERROR, errno,
++                                P_MSG_READ_FAILED,
++                                "Failed to get anonymous fd for "
++                                "real_path: %s. Returning %s.", real_path,
++                                strerror(op_errno));
+                         GF_FREE (pfd);
+                         pfd = NULL;
+                         goto out;
+@@ -1718,11 +1724,13 @@ __posix_fd_ctx_get (fd_t *fd, xlator_t *this, struct posix_fd **pfd_p,
+                         _fd = open (unlink_path, fd->flags);
+                 }
+                 if (_fd == -1) {
+-                        op_errno = errno;
+-                        gf_msg (this->name, GF_LOG_ERROR, op_errno,
++                        (errno == ENOENT) ? (op_errno = EBADF) :
++                                            (op_errno = errno);
++                        gf_msg (this->name, GF_LOG_ERROR, errno,
+                                 P_MSG_READ_FAILED,
+-                                "Failed to get anonymous "
+-                                "real_path: %s _fd = %d", real_path, _fd);
++                                "Failed to get anonymous fd for "
++                                "real_path: %s. Returning %s.", real_path,
++                                strerror(op_errno));
+                         GF_FREE (pfd);
+                         pfd = NULL;
+                         goto out;
+diff --git a/xlators/storage/posix/src/posix.c b/xlators/storage/posix/src/posix.c
+index ecc45f0..7bd0dc5 100644
+--- a/xlators/storage/posix/src/posix.c
++++ b/xlators/storage/posix/src/posix.c
+@@ -3385,7 +3385,6 @@ posix_writev (call_frame_t *frame, xlator_t *this, fd_t *fd,
+         if (ret < 0) {
+                 gf_msg (this->name, GF_LOG_WARNING, ret, P_MSG_PFD_NULL,
+                         "pfd is NULL from fd=%p", fd);
+-                op_errno = -ret;
+                 goto out;
+         }
+ 
+@@ -5916,7 +5915,6 @@ posix_fstat (call_frame_t *frame, xlator_t *this,
+         if (ret < 0) {
+                 gf_msg (this->name, GF_LOG_WARNING, op_errno, P_MSG_PFD_NULL,
+                         "pfd is NULL, fd=%p", fd);
+-                op_errno = -ret;
+                 goto out;
+         }
+ 
+@@ -6348,7 +6346,7 @@ posix_do_readdir (call_frame_t *frame, xlator_t *this,
+ 
+         ret = posix_fd_ctx_get (fd, this, &pfd, &op_errno);
+         if (ret < 0) {
+-                gf_msg (this->name, GF_LOG_WARNING, -ret, P_MSG_PFD_NULL,
++                gf_msg (this->name, GF_LOG_WARNING, op_errno, P_MSG_PFD_NULL,
+                         "pfd is NULL, fd=%p", fd);
+                 goto out;
+         }
+-- 
+1.8.3.1
+
