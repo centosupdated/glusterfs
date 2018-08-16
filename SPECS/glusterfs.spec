@@ -186,11 +186,11 @@ Summary:          Distributed File System
 Name:             glusterfs
 Version:          3.8.0
 Release:          0.1%{?prereltag:.%{prereltag}}%{?dist}
-#Vendor removed
+Vendor:           Fedora Project
 %else
 Name:             glusterfs
 Version:          3.8.4
-Release:          53%{?dist}
+Release:          54.15%{?dist}
 %endif
 License:          GPLv2 or LGPLv3+
 Group:            System Environment/Base
@@ -893,6 +893,63 @@ Patch0629: 0629-fuse-fix-the-read-only-mount-flag-issue.patch
 Patch0630: 0630-glusterd-delete-source-brick-only-once-in-reset-bric.patch
 Patch0631: 0631-glusterd-persist-brickinfo-s-port-change-into-gluste.patch
 Patch0632: 0632-build-remove-pretrans-script-for-python-gluster.patch
+Patch0633: 0633-mgmt-glusterd-Cleanup-memory-leaks-in-handshake.patch
+Patch0634: 0634-glusterd-Fix-glusterd-mem-leaks.patch
+Patch0635: 0635-glusterd-Marking-all-the-brick-status-as-stopped-whe.patch
+Patch0636: 0636-glusterd-clean-up-portmap-on-brick-disconnect.patch
+Patch0637: 0637-glusterd-fix-brick-restart-parallelism.patch
+Patch0638: 0638-glusterd-Free-up-svc-conn-on-volume-delete.patch
+Patch0639: 0639-glusterd-introduce-timer-in-mgmt_v3_lock.patch
+Patch0640: 0640-dict-Don-t-expose-get_new_dict-dict_destroy.patch
+Patch0641: 0641-features-locks-Fix-memory-leaks.patch
+Patch0642: 0642-gfapi-set-lkowner-in-glfd.patch
+Patch0643: 0643-build-remove-ExclusiveArch-from-spec-file.patch
+Patch0644: 0644-libglusterfs-fix-the-call_stack_set_group-function.patch
+Patch0645: 0645-glusterd-Nullify-pmap-entry-for-bricks-belonging-to-.patch
+Patch0646: 0646-geo-rep-Remove-lazy-umount-and-use-mount-namespaces.patch
+Patch0647: 0647-glusterd-optimize-glusterd-import-volumes-code-path.patch
+Patch0648: 0648-glusterd-import-volumes-in-separate-synctask.patch
+Patch0649: 0649-Revert-geo-rep-Remove-lazy-umount-and-use-mount-name.patch
+Patch0650: 0650-glusterd-snapshot-fix-the-compare-snap-logic.patch
+Patch0651: 0651-geo-rep-Remove-lazy-umount-and-use-mount-namespaces.patch
+Patch0652: 0652-shared-storage-Prevent-mounting-shared-storage-from-.patch
+Patch0653: 0653-server-auth-add-option-for-strict-authentication.patch
+Patch0654: 0654-Revert-geo-rep-Remove-lazy-umount-and-use-mount-name.patch
+Patch0655: 0655-geo-rep-Remove-lazy-umount-and-use-mount-namespaces.patch
+Patch0656: 0656-server-auth-fix-regression-in-honouring-auth.allow.patch
+Patch0657: 0657-Revert-geo-rep-Remove-lazy-umount-and-use-mount-name.patch
+Patch0658: 0658-Revert-Revert-geo-rep-Remove-lazy-umount-and-use-mou.patch
+Patch0659: 0659-gluster-Allow-only-read-only-CLI-commands-via-remote.patch
+Patch0660: 0660-Revert-geo-rep-Remove-lazy-umount-and-use-mount-name.patch
+Patch0661: 0661-Revert-Revert-geo-rep-Remove-lazy-umount-and-use-mou.patch
+Patch0662: 0662-storage-posix-Use-the-ret-value-of-posix_gfid_heal.patch
+Patch0663: 0663-features-shard-Pass-the-correct-block-num-to-store-i.patch
+Patch0664: 0664-features-shard-Leverage-block_num-info-in-inode-ctx-.patch
+Patch0665: 0665-features-shard-Fix-shard-inode-refcount-when-it-s-pa.patch
+Patch0666: 0666-features-shard-Upon-FSYNC-from-upper-layers-wind-fsy.patch
+Patch0667: 0667-features-shard-Do-list_del_init-while-list-memory-is.patch
+Patch0668: 0668-storage-posix-Add-active-fd-count-option-in-gluster.patch
+Patch0669: 0669-cluster-afr-Make-afr_fsync-a-transaction.patch
+Patch0670: 0670-cluster-afr-Remove-compound-fops-usage-in-afr.patch
+Patch0671: 0671-cluster-afr-Remove-unused-code-paths.patch
+Patch0672: 0672-cluster-afr-Make-AFR-eager-locking-similar-to-EC.patch
+Patch0673: 0673-cluster-afr-Switch-to-active-fd-count-for-open-fd-ch.patch
+Patch0674: 0674-afr-fixes-to-afr-eager-locking.patch
+Patch0675: 0675-block-profile-enable-cluster.eager-lock-in-block-pro.patch
+Patch0676: 0676-storage-posix-Handle-ENOSPC-correctly-in-zero_fill.patch
+Patch0677: 0677-cluster-afr-Increase-the-lock-count-on-success.patch
+Patch0678: 0678-extras-group-add-database-workload-profile.patch
+Patch0679: 0679-glusterd-Introduce-daemon-log-level-cluster-wide-opt.patch
+Patch0680: 0680-glusterfsd-Do-not-process-GLUSTERD_BRICK_XLATOR_OP-i.patch
+Patch0681: 0681-geo-rep-Fix-for-EINVAL-errors-while-syncing-symlinks.patch
+Patch0682: 0682-cluster-afr-Make-sure-lk-owner-is-assigned-at-the-ti.patch
+Patch0683: 0683-glusterd-fix-client-io-threads-option-for-replicate-.patch
+Patch0684: 0684-glusterd-show-brick-online-after-port-registration.patch
+Patch0685: 0685-glusterd-show-brick-online-after-port-registration-e.patch
+Patch0686: 0686-glusterd-_is_prefix-should-handle-0-length-paths.patch
+Patch0687: 0687-glusterd-log-improvements-on-brick-creation-validati.patch
+Patch0688: 0688-logging-Avoid-re-initing-log-level-in-io-stats.patch
+Patch0689: 0689-geo-rep-Fix-symlink-rename-syncing-issue.patch
 
 %description
 GlusterFS is a distributed file-system capable of scaling to several
@@ -1073,6 +1130,7 @@ Requires:         %{name}%{?_isa} = %{version}-%{release}
 Requires:         %{name}-server%{?_isa} = %{version}-%{release}
 Requires:         python python-ctypes
 Requires:         rsync
+Requires:         util-linux
 
 %description geo-replication
 GlusterFS is a distributed file-system capable of scaling to several
@@ -1744,6 +1802,7 @@ exit 0
 %exclude %{_sysconfdir}/glusterfs/group-metadata-cache
 %exclude %{_sysconfdir}/glusterfs/group-nl-cache
 %exclude %{_sysconfdir}/glusterfs/group-gluster-block
+%exclude %{_sysconfdir}/glusterfs/group-db-workload
 %exclude %{_sysconfdir}/glusterfs/logger.conf.example
 %exclude %_init_glusterd
 %exclude %{_sysconfdir}/sysconfig/glusterd
@@ -2071,6 +2130,7 @@ exit 0
             %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/metadata-cache
             %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/nl-cache
             %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/gluster-block
+            %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/db-workload
        %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/glusterfind
        %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/glusterfind/.keys
 %ghost %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/glustershd
@@ -2750,11 +2810,66 @@ fi
 %endif
 
 %changelog
-* Tue Apr 10 2018 CentOS Sources <bugs@centos.org> - 3.8.4-53.el7.centos
-- remove vendor and/or packager lines
+* Thu Jul 12 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.15
+- fixes bugs bz#1590774 bz#1597509 bz#1599803
 
-* Fri Dec 01 2017 Yaakov Selkowitz <yselkowi@redhat.com> - 3.8.4-53
-- Rebuilt for multi-arch enablement bz#1493586
+* Thu Jul 05 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.14
+- fixes bugs bz#1590774 bz#1595752 bz#1597509 bz#1597648 bz#1598353 bz#1598416
+
+* Fri Jun 29 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.13
+- fixes bugs bz#1594656 bz#1594682 bz#1596076
+
+* Mon Jun 04 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.12
+- fixes bugs bz#1556680 bz#1583462 bz#1583464 bz#1583733 bz#1585046
+
+* Wed May 30 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.11
+- fixes bugs bz#1556680
+
+* Wed May 30 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.10
+- fixes bugs bz#1556680
+
+* Tue Apr 24 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.9
+- fixes bugs bz#1556680
+
+* Tue Apr 24 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.8
+- fixes bugs bz#1556680
+
+* Mon Apr 16 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.7
+- fixes bugs bz#1556680
+
+* Fri Apr 06 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.6
+- rebuild for RHEL 7.5
+
+* Fri Apr 06 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.5
+- fixes bugs bz#1559331
+
+* Fri Mar 23 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.4
+- fixes bugs bz#1547931
+
+* Wed Mar 21 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.3
+- fixes bugs bz#1556670
+
+* Thu Mar 15 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.2
+- fixes bugs bz#1556670 bz#1556680
+
+* Mon Feb 26 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.1
+- fixes bugs bz#1547931
+
+* Thu Jan 04 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54
+- version bump to accomodate build at RHEL 7.5 - bz#1530916
+
+* Wed Jan 03 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-52.4
+- fixes bugs bz#1530217
+
+* Fri Dec 22 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-52.3
+- fixes bugs bz#1527147
+
+* Wed Dec 20 2017 Sunil Kumar Acharya <sheggodu@redhat.com> - 3.8.4-52.2
+- fixes bugs bz#1527772
+
+* Mon Dec 18 2017 Sunil Kumar Acharya <sheggodu@redhat.com> - 3.8.4-52.1
+- fixes bugs bz#1526363 bz#1526368 bz#1526371 bz#1526372 bz#1526373 
+  bz#1526377 bz#1526378
 
 * Wed Nov 08 2017 Milind Changire <mchangir@redhat.com> - 3.8.4-52
 - fixes bugs bz#1257520
