@@ -186,7 +186,7 @@ Summary:          Distributed File System
 Name:             glusterfs
 Version:          3.8.0
 Release:          0.1%{?prereltag:.%{prereltag}}%{?dist}
-Vendor:           Fedora Project
+#Vendor removed
 %else
 Name:             glusterfs
 Version:          3.8.4
@@ -2810,6 +2810,9 @@ fi
 %endif
 
 %changelog
+* Thu Aug 16 2018 CentOS Sources <bugs@centos.org> - 3.8.4-54.15.el7.centos
+- remove vendor and/or packager lines
+
 * Thu Jul 12 2018 Milind Changire <mchangir@redhat.com> - 3.8.4-54.15
 - fixes bugs bz#1590774 bz#1597509 bz#1599803
 
