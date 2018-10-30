@@ -2575,6 +2575,9 @@ fi
 %endif
 
 %changelog
+* Tue Oct 30 2018 CentOS Sources <bugs@centos.org> - 3.12.2-18.el7.centos
+- remove vendor and/or packager lines
+
 * Mon Aug 27 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-18
 - fixes bugs bz#1524336 bz#1622029 bz#1622452
 
