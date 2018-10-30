@@ -1,7 +1,8 @@
-From f3188b990b21903dd3304f034365e9a572bc6d55 Mon Sep 17 00:00:00 2001
+From 280eddebd49483343cc08b42c12f26d89f6d51e1 Mon Sep 17 00:00:00 2001
 From: Niels de Vos <ndevos@redhat.com>
 Date: Wed, 22 Apr 2015 15:39:59 +0200
-Subject: [PATCH 12/86] spec: fix/add pre-transaction scripts for geo-rep and cli packages
+Subject: [PATCH 12/74] spec: fix/add pre-transaction scripts for geo-rep and
+ cli packages
 
 The cli subpackage never had a %pretrans script, this has been added
 now.
@@ -23,14 +24,14 @@ Reviewed-on: https://code.engineering.redhat.com/gerrit/50491
 Reviewed-on: https://code.engineering.redhat.com/gerrit/60138
 Tested-by: Milind Changire <mchangir@redhat.com>
 ---
- glusterfs.spec.in |   43 +++++++++++++++++++++++++++++++++++++++++--
- 1 files changed, 41 insertions(+), 2 deletions(-)
+ glusterfs.spec.in | 43 +++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 41 insertions(+), 2 deletions(-)
 
 diff --git a/glusterfs.spec.in b/glusterfs.spec.in
-index bc413b9..3f3d994 100644
+index 458b8bc..68eba56 100644
 --- a/glusterfs.spec.in
 +++ b/glusterfs.spec.in
-@@ -1476,6 +1476,47 @@ end
+@@ -1668,6 +1668,47 @@ end
  
  
  
@@ -78,7 +79,7 @@ index bc413b9..3f3d994 100644
  %pretrans devel -p <lua>
  if not posix.access("/bin/bash", "x") then
      -- initial installation, no shell, no running glusterfsd
-@@ -1558,7 +1599,6 @@ end
+@@ -1750,7 +1791,6 @@ end
  
  
  
@@ -86,7 +87,7 @@ index bc413b9..3f3d994 100644
  %if ( 0%{!?_without_georeplication:1} )
  %pretrans geo-replication -p <lua>
  if not posix.access("/bin/bash", "x") then
-@@ -1599,7 +1639,6 @@ if not (ok == 0) then
+@@ -1791,7 +1831,6 @@ if not (ok == 0) then
     error("Detected running glusterfs processes", ok)
  end
  %endif
@@ -95,5 +96,5 @@ index bc413b9..3f3d994 100644
  
  
 -- 
-1.7.1
+1.8.3.1
 

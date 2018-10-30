@@ -1,7 +1,7 @@
-From db766336fd658cde2beec09b68e309e8866b08aa Mon Sep 17 00:00:00 2001
-From: Bala.FA <barumuga@redhat.com>
+From 59602f5c55a05b9652247803d37efa85f6e8f526 Mon Sep 17 00:00:00 2001
+From: "Bala.FA" <barumuga@redhat.com>
 Date: Wed, 17 Jun 2015 21:34:52 +0530
-Subject: [PATCH 14/86] build: add pretrans check
+Subject: [PATCH 14/74] build: add pretrans check
 
 This patch adds pretrans check for client-xlators, ganesha and
 python-gluster sub-packages.
@@ -14,14 +14,14 @@ Reviewed-on: https://code.engineering.redhat.com/gerrit/50967
 Reviewed-on: https://code.engineering.redhat.com/gerrit/60140
 Tested-by: Milind Changire <mchangir@redhat.com>
 ---
- glusterfs.spec.in |  127 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 1 files changed, 127 insertions(+), 0 deletions(-)
+ glusterfs.spec.in | 127 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 127 insertions(+)
 
 diff --git a/glusterfs.spec.in b/glusterfs.spec.in
-index a10663f..d832235 100644
+index b2fb4d5..0d1161d 100644
 --- a/glusterfs.spec.in
 +++ b/glusterfs.spec.in
-@@ -1529,6 +1529,47 @@ end
+@@ -1720,6 +1720,47 @@ end
  
  
  
@@ -69,7 +69,7 @@ index a10663f..d832235 100644
  %pretrans devel -p <lua>
  if not posix.access("/bin/bash", "x") then
      -- initial installation, no shell, no running glusterfsd
-@@ -1611,6 +1652,47 @@ end
+@@ -1802,6 +1843,47 @@ end
  
  
  
@@ -117,7 +117,7 @@ index a10663f..d832235 100644
  %if ( 0%{!?_without_georeplication:1} )
  %pretrans geo-replication -p <lua>
  if not posix.access("/bin/bash", "x") then
-@@ -1695,6 +1777,47 @@ end
+@@ -1886,6 +1968,47 @@ end
  
  
  
@@ -165,7 +165,7 @@ index a10663f..d832235 100644
  %if ( 0%{!?_without_rdma:1} )
  %pretrans rdma -p <lua>
  if not posix.access("/bin/bash", "x") then
-@@ -1865,6 +1988,10 @@ end
+@@ -2172,6 +2295,10 @@ end
  * Tue Aug 18 2015 Niels de Vos <ndevos@redhat.com>
  - Include missing directories for glusterfind hooks scripts (#1225465)
  
@@ -177,5 +177,5 @@ index a10663f..d832235 100644
  - glusterfs-devel for client-builds should not depend on -server (#1227029)
  
 -- 
-1.7.1
+1.8.3.1
 

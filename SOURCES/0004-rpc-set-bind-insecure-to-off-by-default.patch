@@ -1,7 +1,7 @@
-From 393dc3c68f381be8ab9341689470d3c692eb95f6 Mon Sep 17 00:00:00 2001
+From b67f788dfe5855c455c8f4b41fe8159a5b41c4bd Mon Sep 17 00:00:00 2001
 From: Prasanna Kumar Kalever <prasanna.kalever@redhat.com>
 Date: Mon, 21 Mar 2016 13:54:19 +0530
-Subject: [PATCH 04/86] rpc: set bind-insecure to off by default
+Subject: [PATCH 04/74] rpc: set bind-insecure to off by default
 
 commit 243a5b429f225acb8e7132264fe0a0835ff013d5 turn's 'ON'
 allow-insecure and bind-insecure by default.
@@ -28,14 +28,14 @@ Reviewed-on: https://code.engineering.redhat.com/gerrit/70313
 Reviewed-by: Atin Mukherjee <amukherj@redhat.com>
 Tested-by: Atin Mukherjee <amukherj@redhat.com>
 ---
- rpc/rpc-lib/src/rpc-transport.c |    4 ++--
- 1 files changed, 2 insertions(+), 2 deletions(-)
+ rpc/rpc-lib/src/rpc-transport.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/rpc/rpc-lib/src/rpc-transport.c b/rpc/rpc-lib/src/rpc-transport.c
-index e224dcc..a74aa22 100644
+index fc26f46..94880f4 100644
 --- a/rpc/rpc-lib/src/rpc-transport.c
 +++ b/rpc/rpc-lib/src/rpc-transport.c
-@@ -262,8 +262,8 @@ rpc_transport_load (glusterfs_ctx_t *ctx, dict_t *options, char *trans_name)
+@@ -258,8 +258,8 @@ rpc_transport_load (glusterfs_ctx_t *ctx, dict_t *options, char *trans_name)
                  else
                          trans->bind_insecure = 0;
          } else {
@@ -47,5 +47,5 @@ index e224dcc..a74aa22 100644
  
  	ret = dict_get_str (options, "transport-type", &type);
 -- 
-1.7.1
+1.8.3.1
 

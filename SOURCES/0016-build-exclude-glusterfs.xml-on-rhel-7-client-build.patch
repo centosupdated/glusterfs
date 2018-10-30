@@ -1,7 +1,7 @@
-From c317004775bdc59e1d57252c849391cd4706cefa Mon Sep 17 00:00:00 2001
+From 5b117b1f8cf05d645512bb6f07cbe2803119652f Mon Sep 17 00:00:00 2001
 From: Milind Changire <mchangir@redhat.com>
 Date: Thu, 29 Oct 2015 15:55:26 +0530
-Subject: [PATCH 16/86] build: exclude glusterfs.xml on rhel-7 client build
+Subject: [PATCH 16/74] build: exclude glusterfs.xml on rhel-7 client build
 
 Label: DOWNSTREAM ONLY
 
@@ -11,14 +11,14 @@ Reviewed-on: https://code.engineering.redhat.com/gerrit/60433
 Reviewed-by: Balamurugan Arumugam <barumuga@redhat.com>
 Tested-by: Balamurugan Arumugam <barumuga@redhat.com>
 ---
- glusterfs.spec.in |    3 +++
- 1 files changed, 3 insertions(+), 0 deletions(-)
+ glusterfs.spec.in | 3 +++
+ 1 file changed, 3 insertions(+)
 
 diff --git a/glusterfs.spec.in b/glusterfs.spec.in
-index e2be3f3..d5de0f2 100644
+index f308f37..85f7f21 100644
 --- a/glusterfs.spec.in
 +++ b/glusterfs.spec.in
-@@ -1025,6 +1025,9 @@ exit 0
+@@ -1138,6 +1138,9 @@ exit 0
  %if 0%{?_tmpfilesdir:1}
  %exclude %{_tmpfilesdir}/gluster.conf
  %endif
@@ -29,5 +29,5 @@ index e2be3f3..d5de0f2 100644
  %doc ChangeLog COPYING-GPLV2 COPYING-LGPLV3 INSTALL README.md THANKS
  %{_mandir}/man8/*gluster*.8*
 -- 
-1.7.1
+1.8.3.1
 

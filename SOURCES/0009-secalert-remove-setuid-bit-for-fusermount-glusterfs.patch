@@ -1,7 +1,7 @@
-From 0b11ffaeee0d1ae48bf5272ea25a52e3c7cc09f5 Mon Sep 17 00:00:00 2001
-From: Bala.FA <barumuga@redhat.com>
+From bfa0315b0437602ff1e568fb16c43d9937703eb4 Mon Sep 17 00:00:00 2001
+From: "Bala.FA" <barumuga@redhat.com>
 Date: Thu, 22 May 2014 08:37:27 +0530
-Subject: [PATCH 09/86] secalert: remove setuid bit for fusermount-glusterfs
+Subject: [PATCH 09/74] secalert: remove setuid bit for fusermount-glusterfs
 
 glusterfs-fuse: File /usr/bin/fusermount-glusterfs on x86_64 is setuid
 root but is not on the setxid whitelist
@@ -16,8 +16,8 @@ Signed-off-by: Bala.FA <barumuga@redhat.com>
 Reviewed-on: https://code.engineering.redhat.com/gerrit/60135
 Tested-by: Milind Changire <mchangir@redhat.com>
 ---
- contrib/fuse-util/Makefile.am |    1 -
- 1 files changed, 0 insertions(+), 1 deletions(-)
+ contrib/fuse-util/Makefile.am | 1 -
+ 1 file changed, 1 deletion(-)
 
 diff --git a/contrib/fuse-util/Makefile.am b/contrib/fuse-util/Makefile.am
 index abbc10e..a071c81 100644
@@ -31,5 +31,5 @@ index abbc10e..a071c81 100644
  
  CLEANFILES =
 -- 
-1.7.1
+1.8.3.1
 

@@ -1,7 +1,7 @@
-From ab93e6087a3b23fd8697d47cc2d6df9afaedfaf5 Mon Sep 17 00:00:00 2001
+From 174ed444ad3b2007ecf55992acc3418455c46893 Mon Sep 17 00:00:00 2001
 From: Atin Mukherjee <amukherj@redhat.com>
 Date: Mon, 21 Mar 2016 17:07:00 +0530
-Subject: [PATCH 05/86] glusterd/spec: fixing autogen issue
+Subject: [PATCH 05/74] glusterd/spec: fixing autogen issue
 
 Backport of https://code.engineering.redhat.com/gerrit/#/c/59463/
 
@@ -21,14 +21,14 @@ Signed-off-by: Atin Mukherjee <amukherj@redhat.com>
 Reviewed-on: https://code.engineering.redhat.com/gerrit/70343
 Reviewed-by: Milind Changire <mchangir@redhat.com>
 ---
- glusterfs.spec.in |    7 +------
- 1 files changed, 1 insertions(+), 6 deletions(-)
+ glusterfs.spec.in | 7 +------
+ 1 file changed, 1 insertion(+), 6 deletions(-)
 
 diff --git a/glusterfs.spec.in b/glusterfs.spec.in
-index ca2ddb7..1d61fd7 100644
+index f68e38f..50db6cb 100644
 --- a/glusterfs.spec.in
 +++ b/glusterfs.spec.in
-@@ -579,12 +579,7 @@ CFLAGS=-DUSE_INSECURE_OPENSSL
+@@ -651,12 +651,7 @@ CFLAGS=-DUSE_INSECURE_OPENSSL
  export CFLAGS
  %endif
  
@@ -41,7 +41,7 @@ index ca2ddb7..1d61fd7 100644
 +./autogen.sh && %configure \
          %{?_with_cmocka} \
          %{?_with_debug} \
-         %{?_with_tmpfilesdir} \
+         %{?_with_firewalld} \
 -- 
-1.7.1
+1.8.3.1
 

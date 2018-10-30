@@ -1,7 +1,7 @@
-From f8e9d2f1a5b1c06dea5ded48a296115f59c656bd Mon Sep 17 00:00:00 2001
+From 75d0e5c542c4d1a2df1a49a6f526ccb099f9f53f Mon Sep 17 00:00:00 2001
 From: Milind Changire <mchangir@redhat.com>
 Date: Tue, 22 Mar 2016 23:33:13 +0530
-Subject: [PATCH 18/86] build: spec file conflict resolution
+Subject: [PATCH 18/74] build: spec file conflict resolution
 
 Missed conflict resolution for removing references to
 gluster.conf.example as mentioned in patch titled:
@@ -25,14 +25,14 @@ Reviewed-on: https://code.engineering.redhat.com/gerrit/70535
 Reviewed-by: Rajesh Joseph <rjoseph@redhat.com>
 Tested-by: Rajesh Joseph <rjoseph@redhat.com>
 ---
- glusterfs.spec.in |   17 -----------------
- 1 files changed, 0 insertions(+), 17 deletions(-)
+ glusterfs.spec.in | 17 -----------------
+ 1 file changed, 17 deletions(-)
 
 diff --git a/glusterfs.spec.in b/glusterfs.spec.in
-index d5de0f2..cd24298 100644
+index 85f7f21..fe566e5 100644
 --- a/glusterfs.spec.in
 +++ b/glusterfs.spec.in
-@@ -740,23 +740,6 @@ install -D -p -m 0644 extras/glusterfs-georep-logrotate \
+@@ -840,23 +840,6 @@ install -D -p -m 0644 extras/glusterfs-georep-logrotate \
      %{buildroot}%{_sysconfdir}/logrotate.d/glusterfs-georep
  %endif
  
@@ -57,5 +57,5 @@ index d5de0f2..cd24298 100644
  touch %{buildroot}%{_sharedstatedir}/glusterd/options
  subdirs=(add-brick create copy-file delete gsync-create remove-brick reset set start stop)
 -- 
-1.7.1
+1.8.3.1
 

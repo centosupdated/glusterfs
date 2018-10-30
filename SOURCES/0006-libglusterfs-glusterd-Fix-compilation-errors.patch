@@ -1,7 +1,7 @@
-From 6d4d822f45a84de2cfa6789524c63a73a3530697 Mon Sep 17 00:00:00 2001
+From 69a19b225dd5bc9fb0279ffd729dc5927548428e Mon Sep 17 00:00:00 2001
 From: Atin Mukherjee <amukherj@redhat.com>
 Date: Mon, 21 Mar 2016 22:31:02 +0530
-Subject: [PATCH 06/86] libglusterfs/glusterd: Fix compilation errors
+Subject: [PATCH 06/74] libglusterfs/glusterd: Fix compilation errors
 
 1. Removed duplicate definition of GD_OP_VER_PERSISTENT_AFR_XATTRS introduced in
 d367a88 where GD_OP_VER_PERSISTENT_AFR_XATTRS was redfined
@@ -15,22 +15,22 @@ Signed-off-by: Atin Mukherjee <amukherj@redhat.com>
 Reviewed-on: https://code.engineering.redhat.com/gerrit/70384
 Reviewed-by: Nithya Balachandran <nbalacha@redhat.com>
 ---
- xlators/mgmt/glusterd/src/glusterd-store.c |    2 +-
- 1 files changed, 1 insertions(+), 1 deletions(-)
+ xlators/mgmt/glusterd/src/glusterd-store.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/xlators/mgmt/glusterd/src/glusterd-store.c b/xlators/mgmt/glusterd/src/glusterd-store.c
-index 5a86aee..1d8efca 100644
+index 229391a..8a662ef 100644
 --- a/xlators/mgmt/glusterd/src/glusterd-store.c
 +++ b/xlators/mgmt/glusterd/src/glusterd-store.c
-@@ -961,7 +961,7 @@ glusterd_volume_exclude_options_write (int fd, glusterd_volinfo_t *volinfo)
+@@ -968,7 +968,7 @@ glusterd_volume_exclude_options_write (int fd, glusterd_volinfo_t *volinfo)
                          goto out;
          }
  
--        if (conf->op_version >= GD_OP_VERSION_3_6_0) {
+-        if (conf->op_version >= GD_OP_VERSION_RHS_3_0) {
 +        if (conf->op_version >= GD_OP_VERSION_3_7_0) {
                  snprintf (buf, sizeof (buf), "%d", volinfo->disperse_count);
                  ret = gf_store_save_value (fd,
                                             GLUSTERD_STORE_KEY_VOL_DISPERSE_CNT,
 -- 
-1.7.1
+1.8.3.1
 

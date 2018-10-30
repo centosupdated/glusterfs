@@ -1,7 +1,7 @@
-From b592ce68be630892b3ffc28e1a7696c144cef3e2 Mon Sep 17 00:00:00 2001
+From ada27d07526acb0ef09f37de7f364fa3dcea0b36 Mon Sep 17 00:00:00 2001
 From: Atin Mukherjee <amukherj@redhat.com>
 Date: Wed, 3 Jun 2015 11:09:21 +0530
-Subject: [PATCH 11/86] build: introduce security hardening flags in gluster
+Subject: [PATCH 11/74] build: introduce security hardening flags in gluster
 
 This patch introduces two of the security hardening compiler flags RELRO & PIE
 in gluster codebase. Using _hardened_build as 1 doesn't guarantee the existance
@@ -19,14 +19,14 @@ Tested-by: Balamurugan Arumugam <barumuga@redhat.com>
 Reviewed-on: https://code.engineering.redhat.com/gerrit/60137
 Tested-by: Milind Changire <mchangir@redhat.com>
 ---
- glusterfs.spec.in |   25 +++++++++++++++++++++++--
- 1 files changed, 23 insertions(+), 2 deletions(-)
+ glusterfs.spec.in | 25 +++++++++++++++++++++++--
+ 1 file changed, 23 insertions(+), 2 deletions(-)
 
 diff --git a/glusterfs.spec.in b/glusterfs.spec.in
-index 54f8ecd..bc413b9 100644
+index dbdb818..458b8bc 100644
 --- a/glusterfs.spec.in
 +++ b/glusterfs.spec.in
-@@ -612,6 +612,24 @@ This package provides the translators needed on any GlusterFS client.
+@@ -709,6 +709,24 @@ GlusterFS Events
  CFLAGS=-DUSE_INSECURE_OPENSSL
  export CFLAGS
  %endif
@@ -51,7 +51,7 @@ index 54f8ecd..bc413b9 100644
  
  ./autogen.sh && %configure \
          %{?_with_cmocka} \
-@@ -1802,8 +1820,11 @@ end
+@@ -2110,8 +2128,11 @@ end
  * Fri Jun 12 2015 Aravinda VK <avishwan@redhat.com>
  - Added rsync as dependency to georeplication rpm (#1231205)
  
@@ -66,5 +66,5 @@ index 54f8ecd..bc413b9 100644
  * Wed May 27 2015 Aravinda VK <avishwan@redhat.com>
  - Added stop-all-gluster-processes.sh in glusterfs-server section (#1204641)
 -- 
-1.7.1
+1.8.3.1
 
