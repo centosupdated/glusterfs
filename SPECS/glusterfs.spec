@@ -2744,9 +2744,6 @@ fi
 %endif
 
 %changelog
-* Tue May 07 2019 CentOS Sources <bugs@centos.org> - 3.12.2-40.2.el8.centos
-- remove vendor and/or packager lines
-
 * Fri Mar 08 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-40.2
 - respin for rhel-8 - #2
 
