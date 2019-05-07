@@ -1,0 +1,67 @@
+From bacce074e2022ba75216571e4866c54c464b6e51 Mon Sep 17 00:00:00 2001
+From: "Kaleb S. KEITHLEY" <kkeithle@redhat.com>
+Date: Fri, 8 Mar 2019 18:58:25 +0530
+Subject: [PATCH 512/512] build: use libtirpc by default, even if ipv6 is not
+ the default
+
+Another error snuck in with Change-Id I86f847dfd, or more
+accurately I think, with Change-Id: Ic47065e9c2...
+
+All libs, not just libgfrpc, need to be linked with libtirpc,
+especially on systems that still have xdr functions in (g)libc
+where you will get a mixture of calls to libtirpc functions
+and glibc functions, with catastrophic results.
+
+Label: DOWNSTREAM ONLY
+
+BUG: 1536186
+Change-Id: I97dc39c7844f44c36fe210aa813480c219e1e415
+Signed-off-by: Kaleb S. KEITHLEY <kkeithle@redhat.com>
+---
+ api/src/Makefile.am          | 2 +-
+ libglusterfs/src/Makefile.am | 2 +-
+ rpc/xdr/src/Makefile.am      | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/api/src/Makefile.am b/api/src/Makefile.am
+index 625183c8d..3d2582392 100644
+--- a/api/src/Makefile.am
++++ b/api/src/Makefile.am
+@@ -21,7 +21,7 @@ AM_CPPFLAGS = $(GF_CPPFLAGS) -I$(top_srcdir)/libglusterfs/src \
+ 
+ AM_CFLAGS = -Wall $(GF_CFLAGS)
+ 
+-libgfapi_la_LDFLAGS = -version-info $(GFAPI_LT_VERSION) \
++libgfapi_la_LDFLAGS = -version-info $(GFAPI_LT_VERSION) $(GF_LDFLAGS) \
+ 	$(GFAPI_EXTRA_LDFLAGS) $(ACL_LIBS)
+ 
+ xlator_LTLIBRARIES = api.la
+diff --git a/libglusterfs/src/Makefile.am b/libglusterfs/src/Makefile.am
+index 6c81142b8..44de790c5 100644
+--- a/libglusterfs/src/Makefile.am
++++ b/libglusterfs/src/Makefile.am
+@@ -13,7 +13,7 @@ libglusterfs_la_CPPFLAGS = $(GF_CPPFLAGS) -D__USE_FILE_OFFSET64 \
+ 	-I$(CONTRIBDIR)/xxhash
+ 
+ libglusterfs_la_LIBADD = @LEXLIB@ $(ZLIB_LIBS) $(MATH_LIB) $(UUID_LIBS)
+-libglusterfs_la_LDFLAGS = -version-info $(LIBGLUSTERFS_LT_VERSION)
++libglusterfs_la_LDFLAGS = -version-info $(LIBGLUSTERFS_LT_VERSION) $(GF_LDFLAGS)
+ 
+ lib_LTLIBRARIES = libglusterfs.la
+ libgfchangelogdir = $(includedir)/glusterfs/gfchangelog
+diff --git a/rpc/xdr/src/Makefile.am b/rpc/xdr/src/Makefile.am
+index 77f545646..e0b013751 100644
+--- a/rpc/xdr/src/Makefile.am
++++ b/rpc/xdr/src/Makefile.am
+@@ -16,7 +16,7 @@ libgfxdr_la_CPPFLAGS = $(GF_CPPFLAGS) -D__USE_FILE_OFFSET64 \
+ 
+ libgfxdr_la_LIBADD = $(top_builddir)/libglusterfs/src/libglusterfs.la
+ 
+-libgfxdr_la_LDFLAGS = -version-info $(LIBGFXDR_LT_VERSION)
++libgfxdr_la_LDFLAGS = -version-info $(LIBGFXDR_LT_VERSION) $(GF_LDFLAGS)
+ 
+ libgfxdr_la_SOURCES = xdr-generic.c xdr-nfs3.c msg-nfs3.c
+ nodist_libgfxdr_la_SOURCES = $(XDRSOURCES)
+-- 
+2.20.1
+
