@@ -192,7 +192,7 @@ Release:          0.1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             glusterfs
 Version:          3.12.2
-Release:          18%{?dist}
+Release:          47.2%{?dist}
 %endif
 License:          GPLv2 or LGPLv3+
 Group:            System Environment/Base
@@ -627,6 +627,184 @@ Patch0359: 0359-storage-posix-Increment-trusted.pgfid-in-posix_mknod.patch
 Patch0360: 0360-geo-rep-Make-automatic-gfid-conflict-resolution-opti.patch
 Patch0361: 0361-ctr-skip-ctr-xlator-init-if-ctr-is-not-enabled.patch
 Patch0362: 0362-glusterd-glusterd_brick_start-shouldn-t-cleanup-pidf.patch
+Patch0363: 0363-Update-rfc.sh-to-rhgs-3.4.1.patch
+Patch0364: 0364-fips-Replace-md5sum-usage-to-enable-fips-support.patch
+Patch0365: 0365-glusterd-ignore-importing-volume-which-is-undergoing.patch
+Patch0366: 0366-glusterd-fail-volume-stop-operation-if-brick-detach-.patch
+Patch0367: 0367-cluster-ec-Improve-logging-for-some-critical-error-m.patch
+Patch0368: 0368-mount-fuse-convert-ENOENT-to-ESTALE-in-open-dir-_res.patch
+Patch0369: 0369-geo-rep-Fix-deadlock-during-worker-start.patch
+Patch0370: 0370-libgfchangelog-Fix-changelog-history-API.patch
+Patch0371: 0371-performance-write-behind-remove-the-request-from-wip.patch
+Patch0372: 0372-Revert-posix-disable-block-and-character-files.patch
+Patch0373: 0373-posix-disable-open-read-write-on-special-files.patch
+Patch0374: 0374-socket-set-42-as-default-tpc-user-timeout.patch
+Patch0375: 0375-extras-Add-new-options-to-group-virt.patch
+Patch0376: 0376-rchecksum-fips-Replace-MD5-usage-to-enable-fips-supp.patch
+Patch0377: 0377-fips-geo-rep-Replace-MD5-with-SHA256.patch
+Patch0378: 0378-posix-afr-handle-backward-compatibility-for-rchecksu.patch
+Patch0379: 0379-glusterd-change-op-version-of-fips-mode-rchecksum.patch
+Patch0380: 0380-cluster-afr-Batch-writes-in-same-lock-even-when-mult.patch
+Patch0381: 0381-cluster-afr-Make-data-eager-lock-decision-based-on-n.patch
+Patch0382: 0382-mount-fuse-make-fuse-dumping-available-as-mount-opti.patch
+Patch0383: 0383-glusterd-bump-up-GD_OP_VERSION_MAX.patch
+Patch0384: 0384-features-uss-Use-xxh64-to-generate-gfid-instead-of-m.patch
+Patch0385: 0385-afr-fix-incorrect-reporting-of-directory-split-brain.patch
+Patch0386: 0386-glusterd-make-sure-that-brickinfo-uuid-is-not-null.patch
+Patch0387: 0387-georep-Fix-config-set-of-monitor-status.patch
+Patch0388: 0388-glusterd-handshake-prevent-a-buffer-overflow.patch
+Patch0389: 0389-server-don-t-allow-in-basename.patch
+Patch0390: 0390-core-glusterfsd-keeping-fd-open-in-index-xlator.patch
+Patch0391: 0391-glusterd-Use-GF_ATOMIC-to-update-blockers-counter-at.patch
+Patch0392: 0392-glusterd-don-t-wait-for-blockers-flag-for-stop-volum.patch
+Patch0393: 0393-core-Pass-xlator_name-in-server_call_xlator_mem_clea.patch
+Patch0394: 0394-io-stats-prevent-taking-file-dump-on-server-side.patch
+Patch0395: 0395-index-prevent-arbitrary-file-creation-outside-entry-.patch
+Patch0396: 0396-protocol-remove-the-option-verify-volfile-checksum.patch
+Patch0397: 0397-features-locks-add-buffer-overflow-checks-in-pl_getx.patch
+Patch0398: 0398-lock-Do-not-allow-meta-lock-count-to-be-more-than-on.patch
+Patch0399: 0399-all-fix-the-format-string-exceptions.patch
+Patch0400: 0400-all-fix-the-format-warnings-due-to-strict-check.patch
+Patch0401: 0401-client_t.c-fix-the-format-error.patch
+Patch0402: 0402-core-glusterfsd-keeping-fd-open-in-index-xlator.patch
+Patch0403: 0403-afr-prevent-winding-inodelks-twice-for-arbiter-volum.patch
+Patch0404: 0404-core-Resolve-some-warnings-to-release-a-build.patch
+Patch0405: 0405-glusterfsd-add-missing-UNLOCK.patch
+Patch0406: 0406-glusterd-improve-logging-for-stage_deleted-flag.patch
+Patch0407: 0407-spec-update-RHGS-version-for-RHGSWA.patch
+# Patch0408: 0408-Update-rfc.sh-to-rhgs-3.4.2.patch
+Patch0409: 0409-Update-database-profile-group.patch
+Patch0410: 0410-cli-fix-glusterd-memory-leak-cause-by-gluster-v-stat.patch
+Patch0411: 0411-glusterd-ensure-volinfo-caps-is-set-to-correct-value.patch
+Patch0412: 0412-glusterd-set-fsid-while-performing-replace-brick.patch
+Patch0413: 0413-glusterfind-add-logs-to-identify-parsing-phases.patch
+Patch0414: 0414-logrotate-utilize-the-new-maxsize-option.patch
+Patch0415: 0415-statedump-fix-clang-null-dereference-error.patch
+Patch0416: 0416-glusterd-ignore-RPC-events-when-glusterd-is-shutting.patch
+Patch0417: 0417-cli-Add-warning-message-while-converting-to-replica-.patch
+Patch0418: 0418-cli-correct-rebalance-status-elapsed-check.patch
+Patch0419: 0419-glusterfs-During-reconfigure-set-log-level-per-xlato.patch
+Patch0420: 0420-Modify-log-message-DH-ciphers-are-disabled-from-ERRO.patch
+Patch0421: 0421-rpc-handle-EAGAIN-when-SSL_ERROR_SYSCALL-is-returned.patch
+Patch0422: 0422-glusterd-raise-default-transport.listen-backlog.patch
+Patch0423: 0423-glusterd-acquire-lock-to-update-volinfo-structure.patch
+Patch0424: 0424-cluster-afr-Delegate-metadata-heal-with-pending-xatt.patch
+Patch0425: 0425-cluster-afr-Delegate-name-heal-when-possible.patch
+Patch0426: 0426-features-shard-Make-operations-on-internal-directori.patch
+Patch0427: 0427-features-shard-Add-option-to-barrier-parallel-lookup.patch
+Patch0428: 0428-libglusterfs-syncop-Handle-barrier_-init-destroy-in-.patch
+Patch0429: 0429-features-shard-Introducing-.shard-.remove_me-for-ato.patch
+Patch0430: 0430-features-shard-Perform-shards-deletion-in-the-backgr.patch
+Patch0431: 0431-glusterd-Reset-op-version-for-features.shard-deletio.patch
+Patch0432: 0432-features-shard-Fix-crash-and-test-case-in-RENAME-fop.patch
+Patch0433: 0433-mgmt-glusterd-use-proper-path-to-the-volfile.patch
+Patch0434: 0434-cluster-afr-s-uuid_is_null-gf_uuid_is_null.patch
+Patch0435: 0435-geo-rep-Fix-traceback-with-symlink-metadata-sync.patch
+Patch0436: 0436-geo-rep-Fix-issue-in-gfid-conflict-resolution.patch
+Patch0437: 0437-geo-rep-Add-more-intelligence-to-automatic-error-han.patch
+Patch0438: 0438-cluster-dht-In-rename-unlink-after-creating-linkto-f.patch
+Patch0439: 0439-cluster-dht-fixes-to-unlinking-invalid-linkto-file.patch
+Patch0440: 0440-features-locks-Use-pthread_mutex_unlock-instead-of-p.patch
+Patch0441: 0441-features-shard-Make-lru-limit-of-inode-list-configur.patch
+Patch0442: 0442-glusterd-Reset-op-version-for-features.shard-lru-lim.patch
+Patch0443: 0443-features-shard-Hold-a-ref-on-base-inode-when-adding-.patch
+Patch0444: 0444-features-shard-fix-formatting-warning.patch
+Patch0445: 0445-glusterd-don-t-call-svcs_reconfigure-for-all-volumes.patch
+Patch0446: 0446-core-Portmap-entries-showing-stale-brick-entries-whe.patch
+Patch0447: 0447-cluster-ec-Don-t-update-trusted.ec.version-if-fop-su.patch
+Patch0448: 0448-core-Resolve-memory-leak-at-the-time-of-graph-init.patch
+Patch0449: 0449-glusterd-mux-Optimize-brick-disconnect-handler-code.patch
+Patch0450: 0450-glusterd-fix-Resource-leak-coverity-issue.patch
+Patch0451: 0451-core-Resolve-memory-leak-at-the-time-of-graph-init.patch
+Patch0452: 0452-glusterd-make-max-bricks-per-process-default-value-t.patch
+Patch0453: 0453-server-Resolve-memory-leak-path-in-server_init.patch
+Patch0454: 0454-glusterd-set-cluster.max-bricks-per-process-to-250.patch
+Patch0455: 0455-glusterd-fix-get_mux_limit_per_process-to-read-defau.patch
+# Patch0456: 0456-Update-rfc.sh-to-rhgs-3.4.3.patch
+Patch0457: 0457-cluster-dht-sync-brick-root-perms-on-add-brick.patch
+Patch0458: 0458-glusterd-fix-crash.patch
+Patch0459: 0459-glfsheal-add-a-nolog-flag.patch
+Patch0460: 0460-cli-add-a-warning-confirmation-message-in-peer-detac.patch
+Patch0461: 0461-mount-fuse-Add-support-for-multi-threaded-fuse-reade.patch
+Patch0462: 0462-posix-Do-not-log-ENXIO-errors-for-seek-fop.patch
+Patch0463: 0463-build-glusterfs.spec-.in-firewalld-file-doesn-t-use-.patch
+Patch0464: 0464-build-exclude-packaging-crypt.so.patch
+Patch0465: 0465-build-add-missing-explicit-package-dependencies.patch
+Patch0466: 0466-extras-Add-group-distributed-virt-for-single-brick-o.patch
+Patch0467: 0467-glusterd-glusterd-to-regenerate-volfiles-when-GD_OP_.patch
+Patch0468: 0468-core-move-invalid-port-logs-to-DEBUG-log-level.patch
+Patch0469: 0469-nfs-set-ctx-for-every-inode-looked-up-nfs3_fh_resolv.patch
+Patch0470: 0470-dht-fix-use-after-free-in-dht_rmdir_readdirp_cbk.patch
+Patch0471: 0471-glusterd-migrating-profile-commands-to-mgmt_v3-frame.patch
+Patch0472: 0472-glusterd-introduce-a-new-op-version-for-rhgs-3.4.3.patch
+Patch0473: 0473-rpc-bump-up-server.event-threads.patch
+Patch0474: 0474-afr-open_ftruncate_cbk-should-read-fd-from-local-con.patch
+Patch0475: 0475-glusterd-perform-store-operation-in-cleanup-lock.patch
+Patch0476: 0476-afr-add-checks-for-allowing-lookups.patch
+Patch0477: 0477-glusterd-perform-rcu_read_lock-unlock-under-cleanup_.patch
+Patch0478: 0478-libglusterfs-fix-memory-corruption-caused-by-per-thr.patch
+Patch0479: 0479-ganesha-ha-ensure-pacemaker-is-enabled-after-setup.patch
+Patch0480: 0480-geo-rep-Make-slave-volume-read-only-by-default.patch
+Patch0481: 0481-extras-hooks-Do-not-blindly-remove-volume-share-from.patch
+Patch0482: 0482-extras-hooks-General-improvements-to-S30samba-start..patch
+Patch0483: 0483-Do-not-blindly-add-volume-share-section-to-smb.conf.patch
+Patch0484: 0484-extras-New-group-volume-set-command-for-Samba-integr.patch
+Patch0485: 0485-cluster-ec-Prevent-volume-create-without-redundant-b.patch
+Patch0486: 0486-performance-rda-Fixed-dict_t-memory-leak.patch
+Patch0487: 0487-mem-pool-add-tracking-of-mem_pool-that-requested-the.patch
+Patch0488: 0488-cluster-afr-Allow-lookup-on-root-if-it-is-from-ADD_R.patch
+Patch0489: 0489-cluster-afr-Do-not-update-read_subvol-in-inode_ctx-a.patch
+Patch0490: 0490-glusterd-migrating-rebalance-commands-to-mgmt_v3-fra.patch
+Patch0491: 0491-glusterd-tag-rebalance-mgmt_v3-command-to-op-version.patch
+Patch0492: 0492-mem-pool-track-glusterfs_ctx_t-in-struct-mem_pool.patch
+Patch0493: 0493-mem-pool-count-allocations-done-per-user-pool.patch
+Patch0494: 0494-mem-pool-Resolve-crash-in-mem_pool_destroy.patch
+Patch0495: 0495-build-add-conditional-dependency-on-server-for-devel.patch
+Patch0496: 0496-glusterd-kill-the-process-without-releasing-the-clea.patch
+Patch0497: 0497-cluster-dht-Use-percentages-for-space-check.patch
+Patch0498: 0498-mem-pool-Code-refactor-in-mem_pool.c.patch
+Patch0499: 0499-cluster-dht-Fix-incorrect-backport.patch
+Patch0500: 0500-extras-Add-readdir-ahead-to-samba-group-command.patch
+Patch0501: 0501-glusterd-aggregate-rsp-from-peers-for-profile-comman.patch
+Patch0502: 0502-posix-posix_health_check_thread_proc-crash-due-to-pr.patch
+Patch0503: 0503-core-brick-process-is-crashed-at-the-time-of-spawn-t.patch
+Patch0504: 0504-dht-Add-NULL-check-for-stbuf-in-dht_rmdir_lookup_cbk.patch
+Patch0505: 0505-features-shard-Fix-launch-of-multiple-synctasks-for-.patch
+Patch0506: 0506-features-shard-Assign-fop-id-during-background-delet.patch
+Patch0507: 0507-geo-rep-fix-rename-sync-on-hybrid-crawl.patch
+Patch0508: 0508-glusterd-Resolve-multiple-leaks-in-glusterd-code-pat.patch
+Patch0509: 0509-core-heketi-cli-is-throwing-error-target-is-busy.patch
+Patch0510: 0510-features-shard-Ref-shard-inode-while-adding-to-fsync.patch
+Patch0511: 0511-Update-rfc.sh-to-rhgs-3.4.4.patch
+Patch0512: 0512-Test-fixes-for-rhgs-3.4-downstream.patch
+Patch0513: 0513-core-heketi-cli-is-throwing-error-target-is-busy.patch
+Patch0514: 0514-glusterd-display-gluster-volume-status-when-quorum-t.patch
+Patch0515: 0515-cli-change-the-warning-message.patch
+Patch0516: 0516-geo-rep-Fix-permissions-with-non-root-setup.patch
+Patch0517: 0517-geo-rep-validate-the-config-checkpoint-date-format.patch
+Patch0518: 0518-logging-create-parent-dir-if-not-available.patch
+Patch0519: 0519-cluster-dht-Delete-invalid-linkto-files-in-rmdir.patch
+Patch0520: 0520-spec-avoid-creation-of-temp-file-in-lua-script.patch
+Patch0521: 0521-rpc-use-address-family-option-from-vol-file.patch
+Patch0522: 0522-fuse-add-lru-limit-option.patch
+Patch0523: 0523-libglusterfs-rename-macros-roof-and-floor-to-not-con.patch
+Patch0524: 0524-program-GF-DUMP-Shield-ping-processing-from-traffic-.patch
+Patch0525: 0525-rpcsvc-provide-each-request-handler-thread-its-own-q.patch
+Patch0526: 0526-fuse-interrupt-handling-framework.patch
+Patch0527: 0527-fuse-diagnostic-FLUSH-interrupt.patch
+Patch0528: 0528-locks-handle-clear-locks-xattr-in-fgetxattr-too.patch
+Patch0529: 0529-fuse-SETLKW-interrupt.patch
+Patch0530: 0530-spec-fix-lua-script-execution-during-install.patch
+Patch0531: 0531-fuse-remove-the-duplicate-FUSE_FOP-calls.patch
+Patch0532: 0532-dht-fix-double-extra-unref-of-inode-at-heal-path.patch
+Patch0533: 0533-glusterd-glusterd-memory-leak-while-running-gluster-.patch
+Patch0534: 0534-fuse-make-sure-the-send-lookup-on-root-instead-of-ge.patch
+Patch0535: 0535-posix-Deletion-of-block-hosting-volume-throwing-erro.patch
+Patch0536: 0536-cluster-dht-Fix-lookup-selfheal-and-rmdir-race.patch
+Patch0537: 0537-cluster-dht-Do-not-use-gfid-req-in-fresh-lookup.patch
+Patch0538: 0538-cluster-afr-Send-truncate-on-arbiter-brick-from-SHD.patch
+Patch0539: 0539-cluster-ec-Reopen-shouldn-t-happen-with-O_TRUNC.patch
+Patch0540: 0540-dht-NULL-check-before-setting-error-flag.patch
 
 %description
 GlusterFS is a distributed file-system capable of scaling to several
@@ -646,6 +824,7 @@ Summary:          GlusterFS api library
 Group:            System Environment/Daemons
 Requires:         %{name}%{?_isa} = %{version}-%{release}
 Requires:         %{name}-client-xlators%{?_isa} = %{version}-%{release}
+Requires:         %{name}-libs%{?_isa} = %{version}-%{release}
 
 %description api
 GlusterFS is a distributed file-system capable of scaling to several
@@ -664,6 +843,7 @@ Group:            Development/Libraries
 Requires:         %{name}%{?_isa} = %{version}-%{release}
 Requires:         %{name}-devel%{?_isa} = %{version}-%{release}
 Requires:         libacl-devel
+Requires:         %{name}-api%{?_isa} = %{version}-%{release}
 
 %description api-devel
 GlusterFS is a distributed file-system capable of scaling to several
@@ -699,6 +879,10 @@ Requires:         %{name}%{?_isa} = %{version}-%{release}
 # Needed for the Glupy examples to work
 %if ( 0%{!?_without_extra_xlators:1} )
 Requires:         %{name}-extra-xlators = %{version}-%{release}
+%endif
+Requires:         %{name}-libs%{?_isa} = %{version}-%{release}
+%if ( 0%{?_build_server} )
+Requires:         %{name}-server%{?_isa} = %{version}-%{release}
 %endif
 
 %description devel
@@ -749,6 +933,7 @@ Requires:         %{name}-client-xlators%{?_isa} = %{version}-%{release}
 
 Obsoletes:        %{name}-client < %{version}-%{release}
 Provides:         %{name}-client = %{version}-%{release}
+Requires:         %{name}-libs%{?_isa} = %{version}-%{release}
 
 %description fuse
 GlusterFS is a distributed file-system capable of scaling to several
@@ -818,6 +1003,7 @@ BuildRequires:    python-ctypes
 Requires:         python2-gluster = %{version}-%{release}
 Requires:         rsync
 Requires:         util-linux
+Requires:         %{name}-libs%{?_isa} = %{version}-%{release}
 
 %description geo-replication
 GlusterFS is a distributed file-system capable of scaling to several
@@ -890,6 +1076,7 @@ BuildRequires:    libibverbs-devel
 BuildRequires:    librdmacm-devel >= 1.0.15
 %endif
 Requires:         %{name}%{?_isa} = %{version}-%{release}
+Requires:         %{name}-libs%{?_isa} = %{version}-%{release}
 
 %description rdma
 GlusterFS is a distributed file-system capable of scaling to several
@@ -1020,6 +1207,7 @@ This package provides the glusterfs server daemon.
 %package client-xlators
 Summary:          GlusterFS client-side translators
 Group:            Applications/File
+Requires:         %{name}-libs%{?_isa} = %{version}-%{release}
 
 %description client-xlators
 GlusterFS is a distributed file-system capable of scaling to several
@@ -1098,16 +1286,39 @@ do
     for doc in ${EXCLUDE_DOCS}; do
         EXCLUDE_DOCS_OPT="--exclude=$doc $EXCLUDE_DOCS_OPT"
     done
-    # apply the patch with 'git apply'
-    git apply -p1 --exclude=rfc.sh \
-                  --exclude=.gitignore \
-                  --exclude=.testignore \
-                  --exclude=MAINTAINERS \
-                  --exclude=extras/checkpatch.pl \
-                  --exclude=build-aux/checkpatch.pl \
-                  --exclude='tests/*' \
-                  ${EXCLUDE_DOCS_OPT} \
-                  $p
+
+    # HACK to fix build
+    bn=$(basename $p)
+    if [ "$bn" == "0085-Revert-all-remove-code-which-is-not-being-considered.patch" ]; then
+        (patch -p1 -u -F3 < $p || :)
+        if [ -f libglusterfs/Makefile.am.rej ]; then
+            sed -i -e 's/^SUBDIRS = src/SUBDIRS = src src\/gfdb/g;s/^CLEANFILES = /CLEANFILES =/g' libglusterfs/Makefile.am
+        fi
+    elif [ "$bn" == "0053-Revert-packaging-ganesha-remove-glusterfs-ganesha-su.patch" ]; then
+        (patch -p1 < $p || :)
+    elif [ "$bn" == "0055-Revert-storhaug-HA-first-step-remove-resource-agents.patch" ]; then
+        (patch -p1 < $p || :)
+    elif [ "$bn" == "0090-Revert-build-conditionally-build-legacy-gNFS-server-.patch" ]; then
+        (patch -p1 < $p || :)
+    elif [ "$bn" == "0117-spec-Remove-thin-arbiter-package.patch" ]; then
+        (patch -p1 < $p || :)
+    elif [ "$bn" == "0023-hooks-remove-selinux-hooks.patch" ]; then
+        (patch -p1 < $p || :)
+    elif [ "$bn" == "0042-spec-client-server-Builds-are-failing-on-rhel-6.patch" ]; then
+        (patch -p1 < $p || :)
+    else
+        # apply the patch with 'git apply'
+        git apply -p1 --exclude=rfc.sh \
+                      --exclude=.gitignore \
+                      --exclude=.testignore \
+                      --exclude=MAINTAINERS \
+                      --exclude=extras/checkpatch.pl \
+                      --exclude=build-aux/checkpatch.pl \
+                      --exclude='tests/*' \
+                      ${EXCLUDE_DOCS_OPT} \
+                      $p
+    fi
+
 done
 
 
@@ -1280,7 +1491,7 @@ install -p -m 0744 -D extras/command-completion/gluster.bash \
     %{buildroot}%{_sysconfdir}/bash_completion.d/gluster
 
 %if ( 0%{?_build_server} )
-echo "RHGS 3.4.0" > %{buildroot}%{_datadir}/glusterfs/release
+echo "RHGS 3.4" > %{buildroot}%{_datadir}/glusterfs/release
 %endif
 
 %clean
@@ -1582,7 +1793,7 @@ exit 0
 %exclude %{_tmpfilesdir}/gluster.conf
 %endif
 %if ( 0%{?_with_firewalld:1} )
-%exclude /usr/lib/firewalld/services/glusterfs.xml
+%exclude %{_prefix}/lib/firewalld/services/glusterfs.xml
 %endif
 %endif
 %doc ChangeLog COPYING-GPLV2 COPYING-LGPLV3 INSTALL README.md THANKS
@@ -1612,8 +1823,8 @@ exit 0
      %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/debug/trace.so
 %if ( ! ( 0%{?rhel} && 0%{?rhel} < 6 ) )
 # RHEL-5 based distributions have a too old openssl
-%dir %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/encryption
-     %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/encryption/crypt.so
+%exclude %dir %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/encryption
+%exclude      %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/encryption/crypt.so
 %endif
 %dir %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/features
      %{_libdir}/glusterfs/%{version}%{?prereltag}/xlator/features/access-control.so
@@ -1928,7 +2139,9 @@ exit 0
             %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/metadata-cache
             %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/gluster-block
             %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/db-workload
+            %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/distributed-virt
             %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/nl-cache
+            %attr(0644,-,-) %{_sharedstatedir}/glusterd/groups/samba
        %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/glusterfind
        %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/glusterfind/.keys
 %ghost %dir %attr(0755,-,-) %{_sharedstatedir}/glusterd/glustershd
@@ -2042,15 +2255,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2084,15 +2289,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2126,15 +2323,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2168,15 +2357,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2210,15 +2391,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2252,15 +2425,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2294,15 +2459,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2337,15 +2494,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2380,15 +2529,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2423,15 +2564,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2467,15 +2600,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2510,15 +2635,7 @@ if [ $? -eq 0 ]; then
 fi
 ]]
 
--- Since we run pretrans scripts only for RPMs built for a server build,
--- we can now use os.tmpname() since it is available on RHEL6 and later
--- platforms which are server platforms.
-tmpname = os.tmpname()
-tmpfile = io.open(tmpname, "w")
-tmpfile:write(script)
-tmpfile:close()
-ok, how, val = os.execute("/bin/bash " .. tmpname)
-os.remove(tmpname)
+ok, how, val = os.execute(script)
 if not (ok == 0) then
    error("Detected running glusterfs processes", ok)
 end
@@ -2575,8 +2692,104 @@ fi
 %endif
 
 %changelog
-* Tue Oct 30 2018 CentOS Sources <bugs@centos.org> - 3.12.2-18.el7.centos
-- remove vendor and/or packager lines
+* Fri May 17 2019 Rinku Kothiya <rkothiya@redhat.com> - 3.12.2-47.2
+- fixes bugs bz#1711159
+
+* Tue May 14 2019 Rinku Kothiya <rkothiya@redhat.com> - 3.12.2-47.1
+- fixes bugs bz#1709174
+
+* Wed Mar 13 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-47
+- fixes bugs bz#1458215 bz#1661258 bz#1669020 bz#1683893
+
+* Thu Mar 07 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-46
+- fixes bugs bz#1668327 bz#1684648
+
+* Thu Feb 21 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-45
+- fixes bugs bz#1678232
+
+* Thu Feb 14 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-43
+- fixes bugs bz#1676904
+
+* Tue Feb 12 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-42
+- fixes bugs bz#1410145
+
+* Tue Feb 12 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-41
+- fixes bugs bz#1390151 bz#1410145 bz#1429190 bz#1510752 bz#1511779 
+  bz#1570958 bz#1574490 bz#1595246 bz#1618669 bz#1661393 bz#1668989 bz#1669020
+
+* Fri Jan 25 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-40
+- fixes bugs bz#1668304 bz#1669020
+
+* Mon Jan 21 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-39
+- fixes bugs bz#1667169
+
+* Fri Jan 18 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-38
+- fixes bugs bz#1664235
+
+* Mon Jan 14 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-37
+- fixes bugs bz#1662059 bz#1662828 bz#1664529
+
+* Fri Jan 04 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-36
+- fixes bugs bz#1290124 bz#1655385 bz#1663232
+
+* Wed Jan 02 2019 Milind Changire <mchangir@redhat.com> - 3.12.2-35
+- fixes bugs bz#1654161
+
+* Wed Dec 19 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-34
+- fixes bugs bz#1648893 bz#1656357
+
+* Tue Dec 18 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-33
+- fixes bugs bz#1350745 bz#1362129 bz#1541568 bz#1597252 bz#1599220 
+  bz#1633177 bz#1637564 bz#1639476 bz#1639568 bz#1643370 bz#1645480 bz#1648296 
+  bz#1648893 bz#1651040 bz#1651460 bz#1652466 bz#1652537 bz#1653224 bz#1653613 
+  bz#1654103 bz#1654161 bz#1655385 bz#1655578 bz#1656357 bz#1659439
+
+* Fri Dec 07 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-32
+- fixes bugs bz#1656924
+
+* Wed Dec 05 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-31
+- fixes bugs bz#1653073
+
+* Tue Dec 04 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-30
+- fixes bugs bz#1650138 bz#1653073
+
+* Thu Nov 22 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-29
+- fixes bugs bz#1650138
+
+* Tue Nov 20 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-28
+- fixes bugs bz#1626350 bz#1648210 bz#1649651 bz#1650138
+
+* Fri Nov 09 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-27
+- respin
+
+* Fri Nov 09 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-26
+- fixes bugs bz#1479446 bz#1520882 bz#1579758 bz#1598407 bz#1599808 
+  bz#1603118 bz#1619357 bz#1622001 bz#1622308 bz#1631166 bz#1631418 bz#1632563 
+  bz#1634649 bz#1635071 bz#1635100 bz#1635136 bz#1636291 bz#1638069 bz#1640347 
+  bz#1642854 bz#1643035 bz#1644120 bz#1644279 bz#1645916 bz#1647675
+
+* Thu Oct 25 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-25
+- fixes bugs bz#1641586
+
+* Tue Oct 23 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-24
+- fixes bugs bz#1618221 bz#1641489
+
+* Tue Oct 16 2018 Sunil Kumar Acharya <sheggodu@redhat.com> - 3.12.2-23
+- fixes bugs bz#1631372 bz#1636902
+
+* Tue Oct 09 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-22
+- fixes bugs bz#1631329 bz#1631372
+
+* Wed Oct 03 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-21
+- fixes bugs bz#1623749 bz#1630997
+
+* Sat Sep 22 2018 Sunil Kumar Acharya <sheggodu@redhat.com> - 3.12.2-20
+- Build respin with appropriate target version. 
+
+* Sat Sep 22 2018 Sunil Kumar Acharya <sheggodu@redhat.com> - 3.12.2-19
+- fixes bugs bz#1459709 bz#1610743 bz#1618221 bz#1619627 bz#1622649 
+  bz#1623749 bz#1623874 bz#1624444 bz#1625622 bz#1626780 bz#1627098 bz#1627617 
+  bz#1627639 bz#1630688
 
 * Mon Aug 27 2018 Milind Changire <mchangir@redhat.com> - 3.12.2-18
 - fixes bugs bz#1524336 bz#1622029 bz#1622452

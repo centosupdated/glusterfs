@@ -1,0 +1,205 @@
+From f807b5dd999808a8e56061690da01420d3cb4cc5 Mon Sep 17 00:00:00 2001
+From: Milind Changire <mchangir@redhat.com>
+Date: Sat, 9 Feb 2019 14:01:28 +0530
+Subject: [PATCH 520/529] spec: avoid creation of temp file in lua script
+
+Avoiding creation of temporary file to execute bash shell script from a
+lua scriptlet increases install time security.
+
+Label: DOWNSTREAM ONLY
+
+BUG: 1410145
+Change-Id: Ie5b9035f292402b18dea768aca8bc82a1e7fa615
+Signed-off-by: Milind Changire <mchangir@redhat.com>
+Reviewed-on: https://code.engineering.redhat.com/gerrit/162621
+Tested-by: RHGS Build Bot <nigelb@redhat.com>
+Reviewed-by: Sunil Kumar Heggodu Gopala Acharya <sheggodu@redhat.com>
+---
+ glusterfs.spec.in | 87 ++++++++++---------------------------------------------
+ 1 file changed, 15 insertions(+), 72 deletions(-)
+
+diff --git a/glusterfs.spec.in b/glusterfs.spec.in
+index 0ad4ffc..2680bec 100644
+--- a/glusterfs.spec.in
++++ b/glusterfs.spec.in
+@@ -1643,12 +1643,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -1685,12 +1680,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -1727,12 +1717,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -1769,12 +1754,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -1811,12 +1791,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -1853,12 +1828,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -1895,12 +1865,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -1938,12 +1903,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -1981,12 +1941,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -2024,12 +1979,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -2068,12 +2018,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -2111,12 +2056,7 @@ fi
+ -- Since we run pretrans scripts only for RPMs built for a server build,
+ -- we can now use os.tmpname() since it is available on RHEL6 and later
+ -- platforms which are server platforms.
+-tmpname = os.tmpname()
+-tmpfile = io.open(tmpname, "w")
+-tmpfile:write(script)
+-tmpfile:close()
+-ok, how, val = os.execute("/bin/bash " .. tmpname)
+-os.remove(tmpname)
++ok, how, val = os.execute("/bin/bash -c \"" .. script .. "\"")
+ if not (ok == 0) then
+    error("Detected running glusterfs processes", ok)
+ end
+@@ -2173,6 +2113,9 @@ fi
+ %endif
+ 
+ %changelog
++* Sat Feb 09 2019 Milind Changire <mchangir@redhat.com>
++- Avoid creation of temporary file in lua script during install (#1410145)
++
+ * Wed Dec 19 2018 Milind Changire <mchangir@redhat.com>
+ - Add explicit package dependencies (#1656357)
+ - Remove absolute paths from spec file (#1350745)
+-- 
+1.8.3.1
+
