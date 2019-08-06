@@ -2692,6 +2692,9 @@ fi
 %endif
 
 %changelog
+* Tue Aug 06 2019 CentOS Sources <bugs@centos.org> - 3.12.2-47.2.el7.centos
+- remove vendor and/or packager lines
+
 * Fri May 17 2019 Rinku Kothiya <rkothiya@redhat.com> - 3.12.2-47.2
 - fixes bugs bz#1711159
 
