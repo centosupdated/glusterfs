@@ -2293,6 +2293,9 @@ fi
 %endif
 
 %changelog
+* Tue Oct 29 2019 CentOS Sources <bugs@centos.org> - 6.0-12.el7.centos
+- remove vendor and/or packager lines
+
 * Fri Aug 09 2019 Sunil Kumar Acharya <sheggodu@redhat.com> - 6.0-12
 - fixes bugs bz#1730914 bz#1731448 bz#1732770 bz#1732792 bz#1733531 
   bz#1734305 bz#1734534 bz#1734734 bz#1735514 bz#1737705 bz#1732774
