@@ -2335,6 +2335,9 @@ fi
 %endif
 
 %changelog
+* Tue Nov 05 2019 CentOS Sources <bugs@centos.org> - 6.0-20.el8.centos
+- remove vendor and/or packager lines
+
 * Wed Oct 23 2019 Rinku Kothiya <rkothiya@redhat.com> - 6.0-20
 - fixes bugs bz#1719171 bz#1763412 bz#1764202
 
