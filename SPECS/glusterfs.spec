@@ -231,7 +231,7 @@ Release:          0.1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             glusterfs
 Version:          6.0
-Release:          20%{?dist}
+Release:          15%{?dist}
 ExcludeArch:      i686
 %endif
 License:          GPLv2 or LGPLv3+
@@ -611,17 +611,6 @@ Patch0299: 0299-geo-rep-performance-improvement-while-syncing-rename.patch
 Patch0300: 0300-cli-remove-the-warning-displayed-when-remove-brick-s.patch
 Patch0301: 0301-posix-Brick-is-going-down-unexpectedly.patch
 Patch0302: 0302-cluster-ec-prevent-filling-shd-log-with-table-not-fo.patch
-Patch0303: 0303-posix-heketidbstorage-bricks-go-down-during-PVC-crea.patch
-Patch0304: 0304-cluster-dht-Correct-fd-processing-loop.patch
-Patch0305: 0305-glusterd-rebalance-start-should-fail-when-quorum-is-.patch
-Patch0306: 0306-cli-fix-distCount-value.patch
-Patch0307: 0307-ssl-fix-RHEL8-regression-failure.patch
-Patch0308: 0308-dht-Rebalance-causing-IO-Error-File-descriptor-in-ba.patch
-Patch0309: 0309-geo-rep-Fix-config-upgrade-on-non-participating-node.patch
-Patch0310: 0310-tests-test-case-for-non-root-geo-rep-setup.patch
-Patch0311: 0311-geo-rep-Fix-Permission-denied-traceback-on-non-root-.patch
-Patch0312: 0312-Scripts-quota_fsck-script-KeyError-contri_size.patch
-Patch0313: 0313-extras-Cgroup-CPU-Mem-restriction-are-not-working-on.patch
 
 %description
 GlusterFS is a distributed file-system capable of scaling to several
@@ -2335,24 +2324,6 @@ fi
 %endif
 
 %changelog
-* Tue Nov 05 2019 CentOS Sources <bugs@centos.org> - 6.0-20.el8.centos
-- remove vendor and/or packager lines
-
-* Wed Oct 23 2019 Rinku Kothiya <rkothiya@redhat.com> - 6.0-20
-- fixes bugs bz#1719171 bz#1763412 bz#1764202
-
-* Thu Oct 17 2019 Rinku Kothiya <rkothiya@redhat.com> - 6.0-19
-- fixes bugs bz#1760939
-
-* Wed Oct 16 2019 Rinku Kothiya <rkothiya@redhat.com> - 6.0-18
-- fixes bugs bz#1758432
-
-* Fri Oct 11 2019 Rinku Kothiya <rkothiya@redhat.com> - 6.0-17
-- fixes bugs bz#1704562 bz#1758618 bz#1760261
-
-* Wed Oct 09 2019 Rinku Kothiya <rkothiya@redhat.com> - 6.0-16
-- fixes bugs bz#1752713 bz#1756325
-
 * Fri Sep 27 2019 Rinku Kothiya <rkothiya@redhat.com> - 6.0-15
 - fixes bugs bz#1726000 bz#1731826 bz#1754407 bz#1754790 bz#1755227
 
