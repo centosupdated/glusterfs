@@ -6,10 +6,22 @@ Branch names follow convention like `c<VERSION>-sig-storage-gluster-<GLUSTERFS-V
 * c6-sig-storage-gluster-5: CentOS-6, glusterfs-5
 * c7-sig-storage-gluster-5: CentOS-7, glusterfs-5
 * c7-sig-storage-gluster-6: CentOS-7, glusterfs-6
+* c8-sig-storage-gluster-7: CentOS-8, glusterfs-ld the src.rpm with:
 * ...
 
 Instructions for building the glusterfs package for the CentOS Storage SIG can be found in the following places:
 
 * [Comunity Build System](https://wiki.centos.org/HowTos/CommunityBuildSystem)
 * [Storage SIG landing page](https://wiki.centos.org/SpecialInterestGroup/Storage/Gluster)
+
+
+E.g. build the src.rpm with:
+    $ rpmbuild -bs \
+               --define "_sourcedir $PWD/SOURCES" --define "_srcrpmdir $PWD" \
+               --define "dist .el8" SPECS/glusterfs.spec
+
+To build:
+
+    $ `cbs build [--scratch] storage8-glusterfs-7-el8 glusterfs-7.2-1.el8.src.rpm`
+
 
