@@ -236,7 +236,7 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          5.11
+Version:          5.12
 Release:          %{?prereltag:0.}1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
@@ -1522,6 +1522,9 @@ exit 0
 %endif
 
 %changelog
+* Wed Feb 26 2020 Niels de Vos <ndevos@redhat,com> - 5.12-1
+- 5.12 GA
+
 * Mon Dec 9 2019 Niels de Vos <ndevos@redhat,com> - 5.11-1
 - 5.11 GA
 
