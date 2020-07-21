@@ -215,7 +215,7 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          7.6
+Version:          7.7
 Release:          %{?prereltag:0.}1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
@@ -1424,6 +1424,9 @@ exit 0
 %endif
 
 %changelog
+* Tue Jul 21 2020 Niels de Vos <ndevos@redhat.com> - 7.7-1
+- 7.7 GA
+
 * Tue Jun 9 2020 Niels de Vos <ndevos@redhat.com> - 7.6-1
 - 7.6 GA
 
