@@ -1,20 +1,20 @@
-From d23859d5cbd5823b2587811aa57030436ce9e74c Mon Sep 17 00:00:00 2001
+From 6a2cef546457e6dc9a2268cc2f5cc11b850b7f5c Mon Sep 17 00:00:00 2001
 From: Sanju Rakonde <srakonde@redhat.com>
 Date: Tue, 17 Dec 2019 15:52:30 +0530
-Subject: [PATCH 391/449] glusterd: unlink the file after killing the process
+Subject: [PATCH 392/392] glusterd: unlink the file after killing the process
 
 In glusterd_proc_stop(), after killing the pid
 we should remove the pidfile.
 
-> upstream patch link: https://review.gluster.org/#/c/glusterfs/+/23890/
+> upstream patch: https://review.gluster.org/#/c/glusterfs/+/23890/
 > fixes: bz#1784375
 > Change-Id: Ib6367aed590932c884b0f6f892fc40542aa19686
 > Signed-off-by: Sanju Rakonde <srakonde@redhat.com>
 
-BUG: 1784211
+BUG: 1849533
 Change-Id: Ib6367aed590932c884b0f6f892fc40542aa19686
 Signed-off-by: Sanju Rakonde <srakonde@redhat.com>
-Reviewed-on: https://code.engineering.redhat.com/gerrit/202257
+Reviewed-on: https://code.engineering.redhat.com/gerrit/203871
 Tested-by: RHGS Build Bot <nigelb@redhat.com>
 Reviewed-by: Sunil Kumar Heggodu Gopala Acharya <sheggodu@redhat.com>
 ---

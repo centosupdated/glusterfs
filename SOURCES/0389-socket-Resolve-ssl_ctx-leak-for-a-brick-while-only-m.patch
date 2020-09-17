@@ -1,7 +1,7 @@
-From 0e3871a57b7a621444dc5cfd49935a1e412f6436 Mon Sep 17 00:00:00 2001
+From d3558cfbded7e973fae45ce2196767611336e351 Mon Sep 17 00:00:00 2001
 From: Mohit Agrawal <moagrawa@redhat.com>
 Date: Mon, 8 Jun 2020 13:27:50 +0530
-Subject: [PATCH 433/449] socket: Resolve ssl_ctx leak for a brick while only
+Subject: [PATCH 389/392] socket: Resolve ssl_ctx leak for a brick while only
  mgmt SSL is enabled
 
 Problem: While only mgmt SSL is enabled for a brick process use_ssl flag
@@ -17,10 +17,10 @@ Solution: To avoid a leak check only ssl_ctx, if it is valid cleanup
 > (Cherry pick from commit 9873baee34afdf0c20f5fc98a7dbf2a9f07447e2)
 > (Reviewed on upstream link https://review.gluster.org/#/c/glusterfs/+/24366/)
 
-BUG: 1810924
+BUG: 1848894
 Change-Id: I2f4295478f4149dcb7d608ea78ee5104f28812c3
 Signed-off-by: Mohit Agrawal <moagrawa@redhat.com>
-Reviewed-on: https://code.engineering.redhat.com/gerrit/202625
+Reviewed-on: https://code.engineering.redhat.com/gerrit/203705
 Tested-by: RHGS Build Bot <nigelb@redhat.com>
 Reviewed-by: Sunil Kumar Heggodu Gopala Acharya <sheggodu@redhat.com>
 ---

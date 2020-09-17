@@ -1,7 +1,7 @@
-From 3ed98fc9dcb39223032e343fd5b0ad17fa3cae14 Mon Sep 17 00:00:00 2001
+From 399fad1ac0f9273483270e8af06a5b2d28927533 Mon Sep 17 00:00:00 2001
 From: Pranith Kumar K <pkarampu@redhat.com>
 Date: Fri, 29 May 2020 14:24:53 +0530
-Subject: [PATCH 439/449] cluster/afr: Delay post-op for fsync
+Subject: [PATCH 387/392] cluster/afr: Delay post-op for fsync
 
 Problem:
 AFR doesn't delay post-op for fsync fop. For fsync heavy workloads
@@ -18,11 +18,13 @@ happens before delayed-post-op completes.
 > Upstream-patch: https://review.gluster.org/c/glusterfs/+/24473
 > Fixes: #1253
 
-BUG: 1838479
+BUG: 1848896
 Change-Id: I531940d13269a111c49e0510d49514dc169f4577
 Signed-off-by: Pranith Kumar K <pkarampu@redhat.com>
-Reviewed-on: https://code.engineering.redhat.com/gerrit/202676
+(cherry picked from commit 3ed98fc9dcb39223032e343fd5b0ad17fa3cae14)
+Reviewed-on: https://code.engineering.redhat.com/gerrit/203694
 Tested-by: RHGS Build Bot <nigelb@redhat.com>
+Tested-by: Karthik Subrahmanya <ksubrahm@redhat.com>
 Reviewed-by: Sunil Kumar Heggodu Gopala Acharya <sheggodu@redhat.com>
 ---
  api/src/glfs-resolve.c                         |  14 ++-
@@ -327,7 +329,7 @@ index 8e65ae2..ffd0ab8 100644
          goto out;
      }
 diff --git a/xlators/cluster/afr/src/afr.h b/xlators/cluster/afr/src/afr.h
-index 18f1a6a..ff96246 100644
+index e731cfa..6bc4721 100644
 --- a/xlators/cluster/afr/src/afr.h
 +++ b/xlators/cluster/afr/src/afr.h
 @@ -854,7 +854,7 @@ typedef struct _afr_local {
@@ -340,10 +342,10 @@ index 18f1a6a..ff96246 100644
  
      syncbarrier_t barrier;
 diff --git a/xlators/cluster/dht/src/dht-rebalance.c b/xlators/cluster/dht/src/dht-rebalance.c
-index d0c21b4..e9974cd 100644
+index 8f31dca..145e616 100644
 --- a/xlators/cluster/dht/src/dht-rebalance.c
 +++ b/xlators/cluster/dht/src/dht-rebalance.c
-@@ -1550,6 +1550,7 @@ dht_migrate_file(xlator_t *this, loc_t *loc, xlator_t *from, xlator_t *to,
+@@ -1564,6 +1564,7 @@ dht_migrate_file(xlator_t *this, loc_t *loc, xlator_t *from, xlator_t *to,
      xlator_t *old_target = NULL;
      xlator_t *hashed_subvol = NULL;
      fd_t *linkto_fd = NULL;
@@ -351,7 +353,7 @@ index d0c21b4..e9974cd 100644
  
      if (from == to) {
          gf_msg_debug(this->name, 0,
-@@ -1868,7 +1869,15 @@ dht_migrate_file(xlator_t *this, loc_t *loc, xlator_t *from, xlator_t *to,
+@@ -1882,7 +1883,15 @@ dht_migrate_file(xlator_t *this, loc_t *loc, xlator_t *from, xlator_t *to,
  
      /* TODO: Sync the locks */
  
@@ -368,7 +370,7 @@ index d0c21b4..e9974cd 100644
      if (ret) {
          gf_log(this->name, GF_LOG_WARNING, "%s: failed to fsync on %s (%s)",
                 loc->path, to->name, strerror(-ret));
-@@ -2342,11 +2351,15 @@ out:
+@@ -2356,11 +2365,15 @@ out:
  
      if (dst_fd)
          syncop_close(dst_fd);
@@ -385,10 +387,10 @@ index d0c21b4..e9974cd 100644
      loc_wipe(&parent_loc);
  
 diff --git a/xlators/mount/fuse/src/fuse-bridge.c b/xlators/mount/fuse/src/fuse-bridge.c
-index fdeec49..4264fad 100644
+index 6e99053..1592067 100644
 --- a/xlators/mount/fuse/src/fuse-bridge.c
 +++ b/xlators/mount/fuse/src/fuse-bridge.c
-@@ -5559,6 +5559,7 @@ fuse_migrate_fd(xlator_t *this, fd_t *basefd, xlator_t *old_subvol,
+@@ -5551,6 +5551,7 @@ fuse_migrate_fd(xlator_t *this, fd_t *basefd, xlator_t *old_subvol,
      char create_in_progress = 0;
      fuse_fd_ctx_t *basefd_ctx = NULL;
      fd_t *oldfd = NULL;
@@ -396,7 +398,7 @@ index fdeec49..4264fad 100644
  
      basefd_ctx = fuse_fd_ctx_get(this, basefd);
      GF_VALIDATE_OR_GOTO("glusterfs-fuse", basefd_ctx, out);
-@@ -5595,10 +5596,23 @@ fuse_migrate_fd(xlator_t *this, fd_t *basefd, xlator_t *old_subvol,
+@@ -5587,10 +5588,23 @@ fuse_migrate_fd(xlator_t *this, fd_t *basefd, xlator_t *old_subvol,
      }
  
      if (oldfd->inode->table->xl == old_subvol) {
@@ -423,7 +425,7 @@ index fdeec49..4264fad 100644
  
          if (ret < 0) {
              gf_log("glusterfs-fuse", GF_LOG_WARNING,
-@@ -5653,6 +5667,9 @@ out:
+@@ -5645,6 +5659,9 @@ out:
  
      fd_unref(oldfd);
  

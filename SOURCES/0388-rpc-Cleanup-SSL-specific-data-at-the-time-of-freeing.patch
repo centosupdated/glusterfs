@@ -1,7 +1,7 @@
-From fbda9baaf7231e3237277348cc7e873f3113fd14 Mon Sep 17 00:00:00 2001
+From be6fafebe1e391e9d9f14d9aed18adbfda8a262b Mon Sep 17 00:00:00 2001
 From: l17zhou <cynthia.zhou@nokia-sbell.com.cn>
 Date: Mon, 4 Nov 2019 08:45:52 +0200
-Subject: [PATCH 388/449] rpc: Cleanup SSL specific data at the time of freeing
+Subject: [PATCH 388/392] rpc: Cleanup SSL specific data at the time of freeing
  rpc object
 
 Problem: At the time of cleanup rpc object ssl specific data
@@ -17,9 +17,9 @@ Solution: To avoid the leak cleanup ssl specific data at the
 > (Reviewed on upstream link https://review.gluster.org/#/c/glusterfs/+/23650/)
 
 Change-Id: I37f598673ae2d7a33c75f39eb8843ccc6dffaaf0
-BUG: 1786516
+BUG: 1848891
 Signed-off-by: Mohit Agrawal <moagrawa@redhat.com>
-Reviewed-on: https://code.engineering.redhat.com/gerrit/202308
+Reviewed-on: https://code.engineering.redhat.com/gerrit/203698
 Tested-by: RHGS Build Bot <nigelb@redhat.com>
 Reviewed-by: Sunil Kumar Heggodu Gopala Acharya <sheggodu@redhat.com>
 ---
