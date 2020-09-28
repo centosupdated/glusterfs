@@ -215,7 +215,7 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          7.7
+Version:          7.8
 Release:          %{?prereltag:0.}1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
@@ -226,7 +226,7 @@ License:          GPLv2 or LGPLv3+
 Group:            System Environment/Base
 URL:              http://docs.gluster.org/
 %if ( 0%{_for_fedora_koji_builds} )
-Source0:          https://download.gluster.org/pub/gluster/%{name}/7/%{version}%{?prereltag}/%{name}-%{version}%{?prereltag}.tar.gz
+Source0:          https://bits.gluster.org/pub/gluster/%{name}/src/%{name}-%{version}%{?prereltag}.tar.gz
 Source1:          glusterd.sysconfig
 Source2:          glusterfsd.sysconfig
 Source7:          glusterfsd.service
@@ -1424,6 +1424,9 @@ exit 0
 %endif
 
 %changelog
+* Mon Sep 28 2020 Niels de Vos <ndevos@redhat.com> - 7.8-1
+- 7.8 GA
+
 * Tue Jul 21 2020 Niels de Vos <ndevos@redhat.com> - 7.7-1
 - 7.7 GA
 
