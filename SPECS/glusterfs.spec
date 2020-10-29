@@ -233,7 +233,6 @@ Release:          0.1%{?prereltag:.%{prereltag}}%{?dist}
 Name:             glusterfs
 Version:          6.0
 Release:          37%{?dist}
-ExcludeArch:      i686
 %endif
 License:          GPLv2 or LGPLv3+
 URL:              http://docs.gluster.org/
