@@ -206,7 +206,7 @@ Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
 Version:          8.2
-Release:          1%{?dev:%{dev}}%{?dist}
+Release:          2%{?dev:%{dev}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
 Version:          @PACKAGE_VERSION@
@@ -378,7 +378,7 @@ Requires:         %{name}-server%{?_isa} = %{version}-%{release}
 Requires:         nfs-ganesha-selinux >= 2.7.6
 Requires:         nfs-ganesha-gluster >= 2.7.6
 Requires:         pcs >= 0.10.0
-Requires:         resource-agents >= 4.2.0
+Requires:         resource-agents >= 4.1.0
 Requires:         dbus
 
 %if ( 0%{?rhel} && 0%{?rhel} == 6 )
@@ -1612,6 +1612,9 @@ exit 0
 %endif
 
 %changelog
+* Sat Oct 31 2020  Kaleb S. KEITHLEY <kkeithle[at]redhat.com> - 8.2-2
+- resource-agents
+
 * Thu Sep 17 2020 Niels de Vos <ndevos@redhat.com> - 8.2-1
 - 8.2 GA
 
