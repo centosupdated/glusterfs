@@ -237,7 +237,7 @@ Release:          0.1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             glusterfs
 Version:          6.0
-Release:          37%{?dist}
+Release:          37.2%{?dist}
 ExcludeArch:      i686
 %endif
 License:          GPLv2 or LGPLv3+
@@ -698,6 +698,15 @@ Patch0380: 0380-features-shard-Aggregate-size-block-count-in-iatt-be.patch
 Patch0381: 0381-dht-add-null-check-in-gf_defrag_free_dir_dfmeta.patch
 Patch0382: 0382-features-shard-Aggregate-file-size-block-count-befor.patch
 Patch0383: 0383-common-ha-ganesha-ha.sh-bad-test-for-rhel-centos-for.patch
+Patch0384: 0384-extras-Modify-group-virt-to-include-network-related-.patch
+Patch0385: 0385-cluster-afr-Prioritize-ENOSPC-over-other-errors.patch
+Patch0386: 0386-afr-prevent-spurious-entry-heals-leading-to-gfid-spl.patch
+Patch0387: 0387-cluster-afr-Delay-post-op-for-fsync.patch
+Patch0388: 0388-rpc-Cleanup-SSL-specific-data-at-the-time-of-freeing.patch
+Patch0389: 0389-socket-Resolve-ssl_ctx-leak-for-a-brick-while-only-m.patch
+Patch0390: 0390-tests-Avoid-ssl-authz.t-failure.patch
+Patch0391: 0391-cluster-syncop-avoid-duplicate-unlock-of-inodelk-ent.patch
+Patch0392: 0392-glusterd-unlink-the-file-after-killing-the-process.patch
 
 %description
 GlusterFS is a distributed file-system capable of scaling to several
@@ -1154,7 +1163,7 @@ do
     DEST_FILES=( $(egrep '^\+\+\+ b/' $p | cut -f 2- -d '/') )
     EXCLUDE_DOCS=()
     for idx in ${!SOURCE_FILES[@]}; do
-        # skip the doc 
+        # skip the doc
         source_file=${SOURCE_FILES[$idx]}
         dest_file=${DEST_FILES[$idx]}
         if [[ "$dest_file" =~ ^doc/.+ ]]; then
@@ -2438,8 +2447,12 @@ fi
 %endif
 
 %changelog
-* Tue Jul 21 2020 CentOS Sources <bugs@centos.org> - 6.0-37.el8.centos
-- remove vendor and/or packager lines
+* Tue Sep 08 2020 Rinku Kothiya <rkothiya@redhat.com> - 6.0-37.2
+- fixes bugs bz#1876857
+
+* Wed Jun 24 2020 Deepshikha Khandelwal <dkhandel@redhat.com> - 6.0-37.1
+- fixes bugs bz#1848890 bz#1848891 bz#1848893 bz#1848894 bz#1848895 
+  bz#1848896 bz#1848899 bz#1849533
 
 * Fri May 29 2020 Rinku Kothiya <rkothiya@redhat.com> - 6.0-37
 - fixes bugs bz#1840794
