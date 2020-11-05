@@ -206,7 +206,7 @@ Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
 Version:          8.2
-Release:          2%{?dev:%{dev}}%{?dist}
+Release:          3%{?dev:%{dev}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
 Version:          @PACKAGE_VERSION@
@@ -281,6 +281,7 @@ Obsoletes:        %{name}-regression-tests
 %endif
 Obsoletes:        %{name}-ganesha
 Obsoletes:        %{name}-rdma < %{version}-%{release}
+Provides:         %{name}-rdma = %{version}-%{release}
 %if ( 0%{!?_with_gnfs:1} )
 Obsoletes:        %{name}-gnfs < %{version}-%{release}
 %endif
@@ -1612,6 +1613,9 @@ exit 0
 %endif
 
 %changelog
+* Thu Nov 5 2020 Niels de Vos <ndevos@redhat.com> - 8.2-3
+- add provides for obsoleted glusterfs-rdma subpackage
+
 * Sat Oct 31 2020  Kaleb S. KEITHLEY <kkeithle[at]redhat.com> - 8.2-2
 - resource-agents
 
