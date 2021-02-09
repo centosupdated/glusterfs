@@ -22,6 +22,6 @@ E.g. build the src.rpm with:
 
 To build:
 
-    $ `cbs build [--scratch] storage8-gluster-8-el8 glusterfs-8.2-1.el8.src.rpm`
+    $ `cbs build [--scratch] storage8-gluster-9-el8 glusterfs-9.0-1.el8.src.rpm`
 
 
