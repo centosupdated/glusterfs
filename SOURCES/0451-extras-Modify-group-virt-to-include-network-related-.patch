@@ -1,7 +1,7 @@
-From 2948ee521316d40384130138233178ba940b175f Mon Sep 17 00:00:00 2001
+From 96d9b659fd0367abe1666a5ac6203208e0dc056d Mon Sep 17 00:00:00 2001
 From: Krutika Dhananjay <kdhananj@redhat.com>
 Date: Mon, 4 May 2020 14:30:57 +0530
-Subject: [PATCH 384/392] extras: Modify group 'virt' to include
+Subject: [PATCH 451/451] extras: Modify group 'virt' to include
  network-related options
 
 This is needed to work around an issue seen where vms running on
@@ -17,9 +17,9 @@ Upstream patch:
 > Signed-off-by: Krutika Dhananjay <kdhananj@redhat.com>
 
 Change-Id: Ic25b5f50144ad42458e5c847e1e7e191032396c1
-BUG: 1848899
+BUG: 1845064
 Signed-off-by: Krutika Dhananjay <kdhananj@redhat.com>
-Reviewed-on: https://code.engineering.redhat.com/gerrit/203685
+Reviewed-on: https://code.engineering.redhat.com/gerrit/203291
 Tested-by: RHGS Build Bot <nigelb@redhat.com>
 Reviewed-by: Sunil Kumar Heggodu Gopala Acharya <sheggodu@redhat.com>
 ---

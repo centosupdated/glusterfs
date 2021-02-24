@@ -1,7 +1,7 @@
-From cdd067dcc0cd70d4f57e173b4050d8e2eb79725a Mon Sep 17 00:00:00 2001
+From 8b11ac1575ef167af2a47a96f7b7ed0f32bb5897 Mon Sep 17 00:00:00 2001
 From: karthik-us <ksubrahm@redhat.com>
 Date: Fri, 5 Jun 2020 17:20:04 +0530
-Subject: [PATCH 385/392] cluster/afr: Prioritize ENOSPC over other errors
+Subject: [PATCH 422/449] cluster/afr: Prioritize ENOSPC over other errors
 
 Backport of: https://review.gluster.org/#/c/glusterfs/+/24477/
 
@@ -23,9 +23,8 @@ on quorum number of bricks in arbiter configuration.
 
 Change-Id: I4dd2bff17e6812bc7c8372130976e365e2407d88
 Signed-off-by: karthik-us <ksubrahm@redhat.com>
-BUG: 1848895
-(cherry picked from commit 8b11ac1575ef167af2a47a96f7b7ed0f32bb5897)
-Reviewed-on: https://code.engineering.redhat.com/gerrit/203691
+BUG: 1837467
+Reviewed-on: https://code.engineering.redhat.com/gerrit/202526
 Tested-by: RHGS Build Bot <nigelb@redhat.com>
 Reviewed-by: Sunil Kumar Heggodu Gopala Acharya <sheggodu@redhat.com>
 ---
@@ -123,10 +122,10 @@ index 0000000..fab94b7
 +
 +cleanup
 diff --git a/xlators/cluster/afr/src/afr-common.c b/xlators/cluster/afr/src/afr-common.c
-index 3690b84..d6b70e9 100644
+index 5806556..59710aa 100644
 --- a/xlators/cluster/afr/src/afr-common.c
 +++ b/xlators/cluster/afr/src/afr-common.c
-@@ -2463,7 +2463,7 @@ error:
+@@ -2464,7 +2464,7 @@ error:
   * others in that they must be given higher priority while
   * returning to the user.
   *
@@ -135,7 +134,7 @@ index 3690b84..d6b70e9 100644
   */
  
  int
-@@ -2475,6 +2475,8 @@ afr_higher_errno(int32_t old_errno, int32_t new_errno)
+@@ -2476,6 +2476,8 @@ afr_higher_errno(int32_t old_errno, int32_t new_errno)
          return ENOENT;
      if (old_errno == ESTALE || new_errno == ESTALE)
          return ESTALE;
@@ -220,7 +219,7 @@ index 15f3a7e..8e65ae2 100644
      if (afr_need_dirty_marking(frame, this))
          goto set_response;
 diff --git a/xlators/storage/posix/src/posix-helpers.c b/xlators/storage/posix/src/posix-helpers.c
-index 35dd3b6..aca0df6 100644
+index 2c27d22..949c799 100644
 --- a/xlators/storage/posix/src/posix-helpers.c
 +++ b/xlators/storage/posix/src/posix-helpers.c
 @@ -1059,7 +1059,7 @@ verify_handle:
