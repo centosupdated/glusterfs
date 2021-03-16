@@ -79,11 +79,6 @@
 # rpmbuild -ta glusterfs-6.0.tar.gz --without rdma
 %{?_without_rdma:%global _without_rdma --disable-ibverbs}
 
-# No RDMA Support on 32-bit ARM
-%ifarch armv7hl
-%global _without_rdma --disable-ibverbs
-%endif
-
 # server
 # if you wish to build rpms without server components, compile like this
 # rpmbuild -ta glusterfs-6.0.tar.gz --without server
@@ -238,7 +233,6 @@ Release:          0.1%{?prereltag:.%{prereltag}}%{?dist}
 Name:             glusterfs
 Version:          6.0
 Release:          49.1%{?dist}
-ExcludeArch:      i686
 %endif
 License:          GPLv2 or LGPLv3+
 URL:              http://docs.gluster.org/
