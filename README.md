@@ -19,9 +19,15 @@ E.g. build the src.rpm with:
     $ rpmbuild -bs \
                --define "_sourcedir $PWD/SOURCES" --define "_srcrpmdir $PWD" \
                --define "dist .el8" SPECS/glusterfs.spec
+  or for C8 Stream:
+    $ rpmbuild -bs \
+               --define "_sourcedir $PWD/SOURCES" --define "_srcrpmdir $PWD" \
+               --define "dist .el8s" SPECS/glusterfs.spec
 
 To build:
 
-    $ `cbs build [--scratch] storage8-gluster-8-el8 glusterfs-8.2-1.el8.src.rpm`
+    $ cbs build [--scratch] storage8-gluster-8-el8 glusterfs-8.5-1.el8.src.rpm
+  or for C8 Stream:
+    $ cbs build [--scratch] storage8s-gluster-8-el8s glusterfs-8.5-1.el8s.src.rpm
 
 
