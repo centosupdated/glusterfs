@@ -222,7 +222,7 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          9.1
+Version:          9.2
 Release:          1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
@@ -1651,6 +1651,9 @@ exit 0
 %endif
 
 %changelog
+* Mon May 10 2021  Kaleb S. KEITHLEY <kkeithle[at]redhat.com> - 9.2-1
+- GlusterFS 9.2 GA
+
 * Tue Mar 30 2021 Niels de Vos <ndevos@redhat.com> - 9.1-1
 - GlusterFS 9.1 GA
 - add liburing-devel as a requirement.
