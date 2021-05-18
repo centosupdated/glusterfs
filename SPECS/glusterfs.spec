@@ -2539,6 +2539,9 @@ fi
 %endif
 
 %changelog
+* Tue May 18 2021 CentOS Sources <bugs@centos.org> - 6.0-49.1.el8.centos
+- remove vendor and/or packager lines
+
 * Fri Feb 19 2021 Gluster Jenkins <dkhandel+glusterjenkins@redhat.com> - 6.0-49.1
 - fixes bugs bz#1930561
 
