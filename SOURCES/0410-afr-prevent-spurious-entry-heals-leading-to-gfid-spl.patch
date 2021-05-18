@@ -1,7 +1,7 @@
-From 7689fbb4be83f0e0657ec2729c4d66ed341b5751 Mon Sep 17 00:00:00 2001
+From 2b2eb846c49caba13ab92ec66af20292e7780fc1 Mon Sep 17 00:00:00 2001
 From: Ravishankar N <ravishankar@redhat.com>
 Date: Tue, 11 Feb 2020 14:34:48 +0530
-Subject: [PATCH 386/392] afr: prevent spurious entry heals leading to gfid
+Subject: [PATCH 410/449] afr: prevent spurious entry heals leading to gfid
  split-brain
 
 Problem:
@@ -18,7 +18,7 @@ Fix:
 Proceed with entry heal only when shd can connect to all bricks of the replica,
 just like in data and metadata heal.
 
-BUG: 1848893
+BUG: 1804164
 
 > Upstream patch:https://review.gluster.org/#/c/glusterfs/+/24109/
 > fixes: bz#1801624
@@ -27,10 +27,8 @@ BUG: 1848893
 
 Change-Id: I23f57e543cff1e3f35eb8dbc60a2babfae6838c7
 Signed-off-by: Ravishankar N <ravishankar@redhat.com>
-(cherry picked from commit 2b2eb846c49caba13ab92ec66af20292e7780fc1)
-Reviewed-on: https://code.engineering.redhat.com/gerrit/203692
+Reviewed-on: https://code.engineering.redhat.com/gerrit/202395
 Tested-by: RHGS Build Bot <nigelb@redhat.com>
-Tested-by: Karthik Subrahmanya <ksubrahm@redhat.com>
 Reviewed-by: Sunil Kumar Heggodu Gopala Acharya <sheggodu@redhat.com>
 ---
  .../bug-1433571-undo-pending-only-on-up-bricks.t   | 18 ++-----
@@ -142,10 +140,10 @@ index 0000000..94b4651
 +EXPECT_WITHIN $UMOUNT_TIMEOUT "Y" force_umount $M0
 +cleanup;
 diff --git a/xlators/cluster/afr/src/afr-common.c b/xlators/cluster/afr/src/afr-common.c
-index d6b70e9..939246e 100644
+index 32127c6..5806556 100644
 --- a/xlators/cluster/afr/src/afr-common.c
 +++ b/xlators/cluster/afr/src/afr-common.c
-@@ -6632,7 +6632,7 @@ afr_fav_child_reset_sink_xattrs(void *opaque)
+@@ -6629,7 +6629,7 @@ afr_fav_child_reset_sink_xattrs(void *opaque)
          ret = afr_selfheal_inodelk(heal_frame, this, inode, this->name, 0, 0,
                                     locked_on);
          {
@@ -154,7 +152,7 @@ index d6b70e9..939246e 100644
                  goto data_unlock;
              ret = __afr_selfheal_data_prepare(
                  heal_frame, this, inode, locked_on, sources, sinks,
-@@ -6649,7 +6649,7 @@ afr_fav_child_reset_sink_xattrs(void *opaque)
+@@ -6646,7 +6646,7 @@ afr_fav_child_reset_sink_xattrs(void *opaque)
          ret = afr_selfheal_inodelk(heal_frame, this, inode, this->name,
                                     LLONG_MAX - 1, 0, locked_on);
          {
