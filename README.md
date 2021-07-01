@@ -27,7 +27,7 @@ E.g. build a src.rpm with:
 To build:
 
 1. Upload the source tar file to the lookaside cache, e.g.:
-    $ lookaside_upload -f SOURCES/glusterfs-8.5.tar.gz -n glusterfs -b c8-sig-storage
+    $ lookaside_upload -f SOURCES/glusterfs-8.5.tar.gz -n glusterfs -b c8-sig-storage-gluster-8
 
 2. update the .glusterfs.metadata with the hash from step 1:
     $ cat .glusterfs.metadata 
