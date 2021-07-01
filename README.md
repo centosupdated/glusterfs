@@ -29,7 +29,7 @@ Get the lookaside uploader script from ssh://git@git.centos.org/centos-git-commo
 To build:
 
 1. Upload the source tar file to the lookaside cache, e.g.:
-    $ lookaside_upload -f SOURCES/glusterfs-9.3.tar.gz -n glusterfs -b c8-sig-storage
+    $ lookaside_upload -f SOURCES/glusterfs-9.3.tar.gz -n glusterfs -b c8-sig-storage-gluster-9
 
 2. update the .glusterfs.metadata with the hash from step 1:
     $ cat .glusterfs.metadata 
