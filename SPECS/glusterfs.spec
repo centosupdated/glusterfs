@@ -205,8 +205,8 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          8.5
-Release:          2%{?dev:%{dev}}%{?dist}
+Version:          8.6
+Release:          1%{?dev:%{dev}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
 Version:          @PACKAGE_VERSION@
@@ -1612,6 +1612,9 @@ exit 0
 %endif
 
 %changelog
+* Fri Aug 20 2021 Niels de Vos <ndevos@redhat.com> - 8.6-1
+- 8.6 GA
+
 * Thu Jul 1 2021  Kaleb S. KEITHLEY <kkeithle[at]redhat.com> - 8.5-2
 - 8.5, build from lookaside
 
