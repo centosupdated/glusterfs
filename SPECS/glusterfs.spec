@@ -1651,7 +1651,7 @@ exit 0
 %endif
 
 %changelog
-* Fri Jul 1 2021  Kaleb S. KEITHLEY <kkeithle[at]redhat.com> - 9.2-2
+* Fri Jul 2 2021  Kaleb S. KEITHLEY <kkeithle[at]redhat.com> - 9.3-2
 - GlusterFS 9.3, using lookaside now
 
 * Tue Jun 29 2021 Niels de Vos <ndevos@redhat.com> - 9.3-1
