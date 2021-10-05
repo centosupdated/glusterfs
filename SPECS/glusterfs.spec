@@ -222,7 +222,7 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          9.3
+Version:          9.4
 Release:          1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
@@ -1651,6 +1651,9 @@ exit 0
 %endif
 
 %changelog
+* Tue Oct 5 2021 Niels de Vos <ndevos@redhat.com> - 9.4-1
+- GlusterFS 9.4 GA
+
 * Tue Jun 29 2021 Niels de Vos <ndevos@redhat.com> - 9.3-1
 - GlusterFS 9.3 GA
 
