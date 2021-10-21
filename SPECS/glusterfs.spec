@@ -3,7 +3,7 @@
 %global _for_fedora_koji_builds 1
 
 # uncomment and add '%' to use the prereltag for pre-releases
-# %%global prereltag rc0
+%global prereltag rc0
 
 ##-----------------------------------------------------------------------------
 ## All argument definitions should be placed here and keep them sorted
@@ -67,6 +67,12 @@
 # if you wish to compile an rpm without TIRPC (i.e. use legacy glibc rpc)
 # rpmbuild -ta @PACKAGE_NAME@-@PACKAGE_VERSION@.tar.gz --without libtirpc
 %{?_without_libtirpc:%global _without_libtirpc --without-libtirpc}
+
+# libtcmalloc
+# if you wish to compile an rpm without tcmalloc (i.e. use gluster mempool)
+# rpmbuild -ta glusterfs-10.0rc0.tar.gz --without tcmalloc
+# missing functional gperftools on CentOS Stream 9
+%global _without_tcmalloc --without-tcmalloc
 
 # Do not use libtirpc on EL6, it does not have xdr_uint64_t() and xdr_uint32_t
 # Do not use libtirpc on EL7, it does not have xdr_sizeof()
@@ -222,8 +228,8 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          9.4
-Release:          1%{?prereltag:.%{prereltag}}%{?dist}
+Version:          10.0
+Release:          %{?prereltag:0.}1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
 Version:          @PACKAGE_VERSION@
@@ -248,6 +254,10 @@ Requires(pre):    shadow-utils
 BuildRequires:    systemd
 %endif
 
+%if ( 0%{!?_without_tcmalloc:1} )
+Requires:         gperftools-libs%{?_isa}
+%endif
+
 Requires:         libglusterfs0%{?_isa} = %{version}-%{release}
 Requires:         libgfrpc0%{?_isa} = %{version}-%{release}
 Requires:         libgfxdr0%{?_isa} = %{version}-%{release}
@@ -266,6 +276,9 @@ BuildRequires:    ncurses-devel readline-devel
 BuildRequires:    libxml2-devel openssl-devel
 BuildRequires:    libaio-devel libacl-devel
 BuildRequires:    python%{_pythonver}-devel
+%if ( 0%{!?_without_tcmalloc:1} )
+BuildRequires:    gperftools-devel
+%endif
 %if ( 0%{?rhel} && 0%{?rhel} < 8 )
 BuildRequires:    python-ctypes
 %endif
@@ -865,7 +878,8 @@ done
         %{?_without_syslog} \
         %{?_with_ipv6default} \
         %{?_without_linux_io_uring} \
-        %{?_without_libtirpc}
+        %{?_without_libtirpc} \
+        %{?_without_tcmalloc}
 
 # fix hardening and remove rpath in shlibs
 %if ( 0%{?fedora} ) || ( 0%{?rhel} && 0%{?rhel} > 6 )
@@ -1393,7 +1407,7 @@ exit 0
      %{_libexecdir}/glusterfs/python/syncdaemon/*
 %dir %{_libexecdir}/glusterfs/scripts
      %{_libexecdir}/glusterfs/scripts/get-gfid.sh
-     %{_libexecdir}/glusterfs/scripts/slave-upgrade.sh
+     %{_libexecdir}/glusterfs/scripts/secondary-upgrade.sh
      %{_libexecdir}/glusterfs/scripts/gsync-upgrade.sh
      %{_libexecdir}/glusterfs/scripts/generate-gfid-file.sh
      %{_libexecdir}/glusterfs/scripts/gsync-sync-gfid
@@ -1651,6 +1665,9 @@ exit 0
 %endif
 
 %changelog
+* Thu Oct 21 2021 Niels de Vos <ndevos@redhat.com> - 10.0-0.1.rc0
+- GlusterFS 10.0 Release Candidate 0
+
 * Tue Oct 5 2021 Niels de Vos <ndevos@redhat.com> - 9.4-1
 - GlusterFS 9.4 GA
 
