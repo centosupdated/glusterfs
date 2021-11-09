@@ -2601,6 +2601,9 @@ fi
 %endif
 
 %changelog
+* Tue Nov 09 2021 CentOS Sources <bugs@centos.org> - 6.0-56.4.el8.centos
+- remove vendor and/or packager lines
+
 * Mon Aug 30 2021 Gluster Jenkins <dkhandel+glusterjenkins@redhat.com> - 6.0-56.4
 - Add gating.yaml, fixes bugs bz#1996984
 
