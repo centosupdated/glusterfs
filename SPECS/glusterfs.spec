@@ -3,7 +3,7 @@
 %global _for_fedora_koji_builds 1
 
 # uncomment and add '%' to use the prereltag for pre-releases
-%global prereltag rc0
+#global prereltag rc0
 
 ##-----------------------------------------------------------------------------
 ## All argument definitions should be placed here and keep them sorted
@@ -72,6 +72,11 @@
 # if you wish to compile an rpm without tcmalloc (i.e. use gluster mempool)
 # rpmbuild -ta glusterfs-10.0rc0.tar.gz --without tcmalloc
 %{?_without_tcmalloc:%global _without_tcmalloc --without-tcmalloc}
+
+# tcmalloc causes issues on non-x86_84 architectures, see rhbz#2018439
+%ifnarch x86_64
+%global _without_tcmalloc --without-tcmalloc
+%endif
 
 # Do not use libtirpc on EL6, it does not have xdr_uint64_t() and xdr_uint32_t
 # Do not use libtirpc on EL7, it does not have xdr_sizeof()
@@ -228,7 +233,7 @@ Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
 Version:          10.0
-Release:          %{?prereltag:0.}2%{?prereltag:.%{prereltag}}%{?dist}
+Release:          %{?prereltag:0.}1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
 Version:          @PACKAGE_VERSION@
@@ -237,7 +242,7 @@ Release:          0.@PACKAGE_RELEASE@%{?dist}.1
 License:          GPLv2 or LGPLv3+
 URL:              http://docs.gluster.org/
 %if ( 0%{_for_fedora_koji_builds} )
-Source0:          http://download.gluster.org/pub/gluster/%{name}/9/%{version}%{?prereltag}/%{name}-%{version}%{?prereltag}.tar.gz
+Source0:          http://download.gluster.org/pub/gluster/%{name}/10/%{version}%{?prereltag}/%{name}-%{version}%{?prereltag}.tar.gz
 Source1:          glusterd.sysconfig
 Source2:          glusterfsd.sysconfig
 Source7:          glusterfsd.service
@@ -1664,6 +1669,10 @@ exit 0
 %endif
 
 %changelog
+* Wed Nov 10 2021 Niels de Vos <ndevos@redhat.com> - 10.0-1
+- GlusterFS 10.0 GA
+- disable tcmalloc support for non-x86_64 architectures (rhbz#2018439)
+
 * Wed Oct 27 2021 Niels de Vos <ndevos@redhat.com> - 10.0-0.2.rc0
 - build with tcmalloc support
 
