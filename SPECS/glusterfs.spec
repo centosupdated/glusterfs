@@ -232,7 +232,7 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          10.0
+Version:          10.1
 Release:          %{?prereltag:0.}1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
@@ -1669,6 +1669,9 @@ exit 0
 %endif
 
 %changelog
+* Fri Jan 21 2022 Niels de Vos <ndevos@redhat.com> - 10.1-1
+- GlusterFS 10.1 GA
+
 * Wed Nov 10 2021 Niels de Vos <ndevos@redhat.com> - 10.0-1
 - GlusterFS 10.0 GA
 - disable tcmalloc support for non-x86_64 architectures (rhbz#2018439)
