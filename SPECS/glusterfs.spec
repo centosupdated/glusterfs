@@ -2689,6 +2689,9 @@ fi
 %endif
 
 %changelog
+* Tue Mar 29 2022 CentOS Sources <bugs@centos.org> - 6.0-61.3.el8.centos
+- remove vendor and/or packager lines
+
 * Wed Feb 23 2022 Tamar Shacked <tshacked@redhat.com> - 6.0-61.3
 - Rebuilt for rhel-8.6 target. fixes bugs bz#2056228
 
