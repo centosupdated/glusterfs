@@ -2689,6 +2689,9 @@ fi
 %endif
 
 %changelog
+* Tue Apr 05 2022 CentOS Sources <bugs@centos.org> - 6.0-61.el7.centos
+- remove vendor and/or packager lines
+
 * Mon Nov 29 2021 Gluster Jenkins <dkhandel+glusterjenkins@redhat.com> - 6.0-61
 - fixes bugs bz#1973566
 
