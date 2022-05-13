@@ -232,7 +232,7 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          10.1
+Version:          10.2
 Release:          %{?prereltag:0.}1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
@@ -280,6 +280,7 @@ BuildRequires:    ncurses-devel readline-devel
 BuildRequires:    libxml2-devel openssl-devel
 BuildRequires:    libaio-devel libacl-devel
 BuildRequires:    python%{_pythonver}-devel
+BuildRequires:    openssl
 %if ( 0%{!?_without_tcmalloc:1} )
 BuildRequires:    gperftools-devel
 %endif
@@ -1669,6 +1670,9 @@ exit 0
 %endif
 
 %changelog
+* Fri May 13 2022 Niels de Vos <ndevos@redhat.com> - 10.2-1
+- GlusterFS 10.2 GA
+
 * Fri Jan 21 2022 Niels de Vos <ndevos@redhat.com> - 10.1-1
 - GlusterFS 10.1 GA
 
