@@ -3,7 +3,7 @@
 %global _for_fedora_koji_builds 1
 
 # uncomment and add '%' to use the prereltag for pre-releases
-%global prereltag rc0
+#global prereltag rc0
 
 ##-----------------------------------------------------------------------------
 ## All argument definitions should be placed here and keep them sorted
@@ -1662,6 +1662,9 @@ exit 0
 %endif
 
 %changelog
+* Mon Feb 13 2023 Niels de Vos <ndevos@redhat.com> - 11.0-1
+- GlusterFS 11.0 GA
+
 * Wed Nov 23 2022 Niels de Vos <ndevos@redhat.com> - 11.0-0.1.rc0
 - GlusterFS 11.0 Release Candidate 0
 - include spec changes from upstream
