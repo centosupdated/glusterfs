@@ -236,7 +236,7 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          11.0
+Version:          11.1
 Release:          %{?prereltag:0.}1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
@@ -1665,6 +1665,9 @@ exit 0
 %endif
 
 %changelog
+* Fri Nov 10 2023 Niels de Vos <ndevos@redhat.com> - 11.1-1
+- GlusterFS 11.1 GA
+
 * Thu May 25 2023 Niels de Vos <ndevos@redhat.com>
 - include BuildRequires python36-rpm-macros for correct Python shebang
 
