@@ -236,8 +236,8 @@
 Summary:          Distributed File System
 %if ( 0%{_for_fedora_koji_builds} )
 Name:             glusterfs
-Version:          11.0
-Release:          %{?prereltag:0.}2%{?prereltag:.%{prereltag}}%{?dist}
+Version:          11.1
+Release:          %{?prereltag:0.}1%{?prereltag:.%{prereltag}}%{?dist}
 %else
 Name:             @PACKAGE_NAME@
 Version:          @PACKAGE_VERSION@
@@ -1661,6 +1661,9 @@ exit 0
 %endif
 
 %changelog
+* Fri Nov 10 2023 Niels de Vos <ndevos@redhat.com> - 11.1-1
+- GlusterFS 11.1 GA
+
 * Fri Jun 9 2023 Niels de Vos <ndevos@redhat.com> - 11.0-2
 - disable liburing support to prevent conflicts with appstream/liburing
 
